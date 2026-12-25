@@ -1,5 +1,5 @@
 // 정보통신설비 성능점검 — 현황사진 자동 배치 엔진 v2 (모든 처리는 이 PC 브라우저 안에서만)
-import * as ort from './ort.wasm.bundle.min.mjs?v=20261122e';
+import * as ort from './ort.wasm.bundle.min.mjs?v=20261225a';
 
 const NS = {
   w: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
@@ -55,7 +55,7 @@ export async function loadModel(onProgress) {
 }
 export async function loadExtraRefs() {
   try {
-    const j = await (await fetch('./refs_extra.json?v=20261122e')).json();
+    const j = await (await fetch('./refs_extra.json?v=20261225a')).json();
     return j.refs.map(r => ({ label: normFac(r.label), emb: b64ToF32(r.emb), src: 'extra' }));
   } catch (e) { return []; }
 }
@@ -198,7 +198,7 @@ export function bestGrid(aspects, W, H, gap = 100) {
 // 칸 안 사진 타일 계산 (twip). mode 'fill' = 칸을 빈틈없이 나눠 꽉 채움(가장자리 조금 잘림), 'fit' = 사진 전체 보이기
 function compositions(n, maxPart) { const out = []; const rec = (left, acc) => { if (!left) { out.push(acc.slice()); return; } for (let k = 1; k <= Math.min(maxPart, left); k++) { acc.push(k); rec(left - k, acc); acc.pop(); } }; rec(n, []); return out; }
 function snap(vals, tol) { const s = [...new Set(vals)].sort((a, b) => a - b); const map = new Map(); let rep = null; for (const v of s) { if (rep === null || v - rep > tol) rep = v; map.set(v, rep); } return map; }
-export const GAP = 60;
+export const GAP = 28;   // 사진 사이 약 0.5mm
 export function layoutCell(aspects, W, H, mode = 'fill') {
   const n = aspects.length; if (!n) return [];
   W = Math.floor(W); H = Math.floor(H);
@@ -213,40 +213,17 @@ export function layoutCell(aspects, W, H, mode = 'fill') {
     }
     return tiles;
   }
-  let best = null;
-  for (const dir of ['rows', 'cols']) {
-    for (const comp of compositions(n, 4)) {
-      if (comp.length > 4) continue;
-      let k = 0, tot = 0; const groups = comp.map(c => { const as = aspects.slice(k, k + c); k += c;
-        const len = dir === 'rows' ? W / as.reduce((s, a) => s + a, 0) : H / as.reduce((s, a) => s + 1 / a, 0); tot += len; return { as, len }; });
-      const f = (dir === 'rows' ? H : W) / tot; const crop = Math.max(f, 1 / f);
-      let minA = Infinity, maxA = 0;
-      for (const g of groups) for (const a of g.as) { const A = dir === 'rows' ? a * g.len * g.len * f : (g.len / a) * g.len * f; minA = Math.min(minA, A); maxA = Math.max(maxA, A); }
-      const score = Math.log(crop) + 0.12 * Math.log(maxA / minA);
-      if (!best || score < best.score - 1e-9) best = { score, dir, groups, f };
-    }
-  }
-  const tiles = []; const { dir, groups } = best; let f = best.f;
-  // 너무 많이 잘려야 하는 경우(예: 세로 사진 2장)만 잘림을 1.6배로 제한하고 가운데 정렬 → 칸 밖으로는 절대 안 나감
-  const MAXC = 1.6; let BW = W, BH = H;
-  const along = dir === 'rows' ? 'H' : 'W';
-  if (f < 1 / MAXC) { if (along === 'H') BW = Math.round(W * f * MAXC); else BH = Math.round(H * f * MAXC); f = 1 / MAXC; }
-  else if (f > MAXC) { if (along === 'H') BH = Math.round(H / f * MAXC); else BW = Math.round(W / f * MAXC); f = MAXC; }
-  const ox = Math.round((W - BW) / 2), oy = Math.round((H - BH) / 2);
-  const sc = dir === 'rows' ? BW / W : BH / H;     // 가로(세로)를 줄였으면 자연 길이도 같이 줄어듦
-  if (dir === 'rows') {
-    let y = oy;
-    groups.forEach((g, gi) => { const h = gi === groups.length - 1 ? oy + BH - y : Math.round(g.len * sc * f); let x = ox;
-      g.as.forEach((a, j) => { const w = j === g.as.length - 1 ? ox + BW - x : Math.round(a * g.len * sc); tiles.push({ x, y, w, h }); x += w; }); y += h; });
-  } else {
-    let x = ox;
-    groups.forEach((g, gi) => { const w = gi === groups.length - 1 ? ox + BW - x : Math.round(g.len * sc * f); let y = oy;
-      g.as.forEach((a, j) => { const h = j === g.as.length - 1 ? oy + BH - y : Math.round(g.len * sc / a); tiles.push({ x, y, w, h }); y += h; }); x += w; });
-  }
-  // 아주 가까운 경계는 하나로 맞춤 (워드 표 칸이 지나치게 잘게 쪼개지지 않게)
-  const mx = snap(tiles.flatMap(t => [t.x, t.x + t.w]).concat([0, W]), 40), my = snap(tiles.flatMap(t => [t.y, t.y + t.h]).concat([0, H]), 40);
-  for (const t of tiles) { const x2 = mx.get(t.x + t.w), y2 = my.get(t.y + t.h); t.x = mx.get(t.x); t.y = my.get(t.y); t.w = x2 - t.x; t.h = y2 - t.y;
-    t.iw = t.w - GAP; t.ih = t.h - GAP; t.ix = GAP / 2; t.iy = GAP / 2; }
+  // 칸을 장수만큼 똑같이 나눔: 1장=전체, 2~8장=2열, 9장 이상=3열. 홀수 등 남는 장수는 맨 위 줄에 넓게.
+  const cols = n === 1 ? 1 : n <= 8 ? 2 : 3;
+  const rows = Math.ceil(n / cols), rem = n % cols;
+  const rowCounts = []; if (rem) rowCounts.push(rem); while (rowCounts.reduce((a, b) => a + b, 0) < n) rowCounts.push(cols);
+  const tiles = []; let y = 0;
+  rowCounts.forEach((cnt, ri) => {
+    const y2 = ri === rowCounts.length - 1 ? H : Math.round(H * (ri + 1) / rowCounts.length);
+    for (let j = 0; j < cnt; j++) { const x = Math.round(W * j / cnt), x2 = j === cnt - 1 ? W : Math.round(W * (j + 1) / cnt); tiles.push({ x, y, w: x2 - x, h: y2 - y }); }
+    y = y2;
+  });
+  for (const t of tiles) { t.iw = t.w - GAP; t.ih = t.h - GAP; t.ix = GAP / 2; t.iy = GAP / 2; }
   tiles.fill = true; tiles.W = W; tiles.H = H;
   return tiles;
 }

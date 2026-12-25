@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정보통신설비 유지보수 관리 및 성능점검 계획 업로드 자동화</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="./jszip.min.js?v=20261122e"></script>
-<script src="./docx-preview.min.js?v=20261122e"></script>
+<script src="./jszip.min.js?v=20261225a"></script>
+<script src="./docx-preview.min.js?v=20261225a"></script>
 <script>
 // 멈추면 이유를 화면에 보여줌
 window.addEventListener('error', e => { const el = document.getElementById('libinfo'); if (el) el.innerHTML = '<span class="err">페이지 오류: ' + (e.message || e) + ' — Ctrl+F5로 새로고침해 주세요</span>'; });
@@ -142,8 +142,14 @@ details.fold summary{cursor:pointer;font-size:13px;font-weight:700}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 22px;border-radius:99px;font-size:14px;font-weight:600;z-index:80;opacity:0;transition:.25s;pointer-events:none}
 .toast.on{opacity:1}
 .toast.act{pointer-events:auto}
+.selk{outline:4px solid #e08a2c!important;outline-offset:-4px}
+.sn{position:absolute;left:4px;top:4px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#e08a2c;color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:3;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.selbar{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:99px;padding:9px 12px 9px 20px;font-size:14px;font-weight:700;z-index:79;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(11,31,58,.35);white-space:nowrap}
+.selbar .k{background:#fff;color:var(--navy);border-radius:6px;padding:1px 8px;font-size:12px}
+.selbar b{color:#ffb15c;font-size:16px}
+.selbar button{background:var(--mint);color:var(--navy);border:0;border-radius:99px;padding:5px 14px;font-weight:800;cursor:pointer;font-family:inherit}
 .toast button{margin-left:12px;background:var(--mint);color:var(--navy);border:0;border-radius:99px;padding:5px 14px;font-weight:800;cursor:pointer;font-family:inherit}
-.mv{position:absolute;left:3px;top:3px;height:22px;padding:0 8px;border-radius:99px;background:rgba(11,31,58,.82);color:#fff;font-size:12px;line-height:22px;font-weight:700;opacity:0;cursor:pointer;transition:.12s;z-index:2;white-space:nowrap}
+.mv{position:absolute;right:3px;bottom:3px;height:22px;padding:0 8px;border-radius:99px;background:rgba(11,31,58,.82);color:#fff;font-size:12px;line-height:22px;font-weight:700;opacity:0;cursor:pointer;transition:.12s;z-index:2;white-space:nowrap}
 .ph:hover .mv,.wph:hover .mv,.th:hover .mv{opacity:1}
 .wph .mv{font-size:11px}
 .ctx{position:fixed;z-index:85;background:#fff;border-radius:14px;box-shadow:0 14px 44px rgba(11,31,58,.28);width:300px;max-height:80vh;overflow:auto;padding:10px;font-size:13px}
@@ -306,6 +312,7 @@ details.fold summary{cursor:pointer;font-size:13px;font-weight:700}
 </div>
 <div class="toast" id="toast"></div>
 <div class="ctx hidden" id="ctx"></div>
+<div class="selbar hidden" id="selbar">✔ <b id="selN">0</b>장 선택됨 <span style="opacity:.8">· 끌어서 칸에 놓기 · ⇄ 옮기기</span> <span class="k">Delete</span> 칸에서 빼기 <span class="k">Esc</span> 선택 풀기 <button id="selClear">선택 풀기</button></div>
 <div class="modal hidden" id="gm"><div class="in gbox">
   <div class="gh"><div><div class="lab" id="gmLab">Guide</div><h3 id="gmTitle"></h3></div><span style="flex:1"></span><button class="pill o sm" id="gmClose">닫기 ✕</button></div>
   <div class="gb"><div class="gimg"><img id="gmImg" alt=""></div><ol class="gl" id="gmList"></ol></div>
@@ -313,17 +320,17 @@ details.fold summary{cursor:pointer;font-size:13px;font-weight:700}
 </div></div>
 
 <script type="module">
-import { loadModel, loadExtraRefs, readDoc, analyzeOlds, preparePhoto, finishPhoto, shotTime, autoMap, bestGrid, layoutCell, dot, buildDocx, photoJpeg, oldJpeg, miniDocx, decodeTo } from './engine2.js?v=20261122e';
+import { loadModel, loadExtraRefs, readDoc, analyzeOlds, preparePhoto, finishPhoto, shotTime, autoMap, bestGrid, layoutCell, dot, buildDocx, photoJpeg, oldJpeg, miniDocx, decodeTo } from './engine2.js?v=20261225a';
 
 const $ = id => document.getElementById(id);
-const MAXCELL = 8;
-const S = { docFile: null, photoFiles: [], D: null, photos: [], P: {}, O: {}, map: {}, auto: {}, cap: 4, policy: 'tidy', mode: 'fill',
+const MAXCELL = 12;
+const S = { sel: [], docFile: null, photoFiles: [], D: null, photos: [], P: {}, O: {}, map: {}, auto: {}, cap: 4, policy: 'tidy', mode: 'fill',
             cellItems: [], curB: null, touched: new Set(), extra: [], modelReady: false, dlUrl: null };
 window.__app = S;
 
 // ---------------------------------------------------------------- 공통
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('act'); el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2200); }
-function show(id) { for (const s of ['s1', 's2', 's3', 's4']) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); }
+function show(id) { for (const s of ['s1', 's2', 's3', 's4']) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); $('selbar').classList.toggle('hidden', id !== 's3' || !S.sel.length); }
 function prog(p, txt) { $('pbar').style.width = (p * 100).toFixed(1) + '%'; $('ptxt').textContent = Math.round(p * 100) + '%'; if (txt !== undefined) $('pinfo').textContent = txt; }
 const fmtT = t => { if (!t) return ''; const d = new Date(t); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
 const esc = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
@@ -618,6 +625,7 @@ async function showWord(bkey) {
   }
   if (S.curB !== bkey) return;
   for (const ci of b.cells) patchCell(ci);
+  paintSel();
   if ($('wview').firstChild !== ent.div) { $('wview').innerHTML = ''; $('wview').appendChild(ent.div); }
   $('wSt').textContent = ent.ok ? `✓ 현황사진 ${b.cells.length}칸 실시간 반영` : '⚠ 칸 위치를 맞추지 못함 (워드 만들기는 정상)';
   applyZoom();
@@ -627,10 +635,10 @@ function hiUrl(k) {           // 워드 화면용 선명한 사진 (필요할 �
   const it = item(k); if (it.hi) return it.hi;
   if (k[0] === 'o') { it.hi = URL.createObjectURL(it.full); return it.hi; }
   if (!it.hiP) it.hiP = (async () => {
-    const L = 700, sc = Math.min(1, L / Math.max(it.w, it.h));
+    const L = 600, sc = Math.min(1, L / Math.max(it.w, it.h));
     const bmp = await decodeTo(it.file, it.info, Math.round(it.w * sc), Math.round(it.h * sc));
     const c = new OffscreenCanvas(bmp.width, bmp.height); c.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
-    it.hi = URL.createObjectURL(await c.convertToBlob({ type: 'image/jpeg', quality: 0.85 }));
+    it.hi = URL.createObjectURL(await c.convertToBlob({ type: 'image/jpeg', quality: 0.8 }));
     for (const im of document.querySelectorAll(`#wview img[data-hk="${k}"]`)) im.src = it.hi;
   })().catch(() => {});
   return null;
@@ -658,7 +666,8 @@ function wireTd(td, ci) {
   td.addEventListener('dragend', () => { dragKey = null; });
   td.addEventListener('click', e => { const el = e.target.closest('[data-k]'); if (!el) return; e.stopPropagation();
     if (e.target.classList.contains('mv')) { const r = e.target.getBoundingClientRect(); openMenu(el.dataset.k, r.left, r.bottom + 4); return; }
-    boardFocus(el.dataset.k); flashEl(el); });
+    if (pick(e, el.dataset.k)) return;
+    boardFocus(el.dataset.k); });
   td.addEventListener('dblclick', e => { const el = e.target.closest('[data-k]'); if (el) openLb(el.dataset.k); });
 }
 function flashEl(el) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2400); }
@@ -695,29 +704,59 @@ function startDrag(el) {
 }
 function removeKey(k) { for (const a of S.cellItems) { const i = a.indexOf(k); if (i >= 0) { a.splice(i, 1); return true; } } return false; }
 function locOf(k) { return S.cellItems.findIndex(a => a.includes(k)); }
-function moveTo(k, ci, beforeKey) {
+function moveTo(k, ci, beforeKey) { moveMany(S.sel.length > 1 && S.sel.includes(k) ? S.sel.slice() : [k], ci, beforeKey); }
+function moveMany(keys, ci, beforeKey) {
   const c = S.D.cells[ci]; if (c.locked) { toast('이 칸은 그대로 두는 칸이라 바꿀 수 없습니다'); return; }
-  const from = locOf(k);
   const arr = S.cellItems[ci];
-  if (from !== ci && arr.length >= MAXCELL) { toast(`칸 하나에는 최대 ${MAXCELL}장까지 넣을 수 있습니다`); return; }
-  if (from >= 0 && S.D.cells[from].locked) { toast('그대로 두는 칸의 사진은 옮길 수 없습니다'); return; }
-  const label = `${pname(k)} : ${from >= 0 ? cname(from) : '보관함'} → ${cname(ci)}`;
+  const movable = keys.filter(k => { const f = locOf(k); return !(f >= 0 && S.D.cells[f].locked); });
+  if (movable.length < keys.length) toast('그대로 두는 칸의 사진은 옮길 수 없어 뺐습니다');
+  const newcomers = movable.filter(k => !arr.includes(k));
+  const take = new Set(newcomers.slice(0, Math.max(0, MAXCELL - arr.length)));
+  const list = movable.filter(k => arr.includes(k) || take.has(k));
+  const skipped = newcomers.length - take.size;
+  if (!list.length) { toast(`칸 하나에는 최대 ${MAXCELL}장까지 넣을 수 있습니다`); return; }
+  if (beforeKey && list.includes(beforeKey)) beforeKey = null;
+  const froms = [...new Set(list.map(locOf).filter(x => x >= 0))];
+  const f0 = locOf(list[0]);
+  const label = list.length === 1 ? `${pname(list[0])} : ${f0 >= 0 ? cname(f0) : '보관함'} → ${cname(ci)}` : `${list.length}장 → ${cname(ci)}`;
   remember(label);
-  removeKey(k);
+  list.forEach(removeKey);
   let i = beforeKey ? arr.indexOf(beforeKey) : -1; if (i < 0) i = arr.length;
-  arr.splice(i, 0, k);
-  S.touched.add(c.bkey); if (from >= 0) S.touched.add(S.D.cells[from].bkey);
-  rerenderSoft([ci, from]); flash(k);
-  if (from !== ci) toastAct(label, '되돌리기', undo);
+  arr.splice(i, 0, ...list);
+  S.touched.add(c.bkey); froms.forEach(f => S.touched.add(S.D.cells[f].bkey));
+  if (list.length > 1) S.sel = [];
+  rerenderSoft([ci, ...froms]); list.forEach(flash);
+  if (list.length > 1 || froms.some(f => f !== ci) || f0 < 0) toastAct(label + (skipped ? ` (칸이 가득 차서 ${skipped}장은 못 넣음)` : ''), '되돌리기', undo);
 }
-function toTray(k) {
-  const from = locOf(k); if (from < 0) return;
-  if (S.D.cells[from].locked) { toast('그대로 두는 칸의 사진은 옮길 수 없습니다'); return; }
-  const label = `${pname(k)} : ${cname(from)} → 보관함`;
+function toTray(k) { trayMany(S.sel.length > 1 && S.sel.includes(k) ? S.sel.slice() : [k]); }
+function trayMany(keys) {
+  const list = keys.filter(k => { const f = locOf(k); return f >= 0 && !S.D.cells[f].locked; });
+  if (!list.length) { toast(keys.some(k => locOf(k) >= 0) ? '그대로 두는 칸의 사진은 뺄 수 없습니다' : '고른 사진은 이미 보관함에 있습니다'); return; }
+  const froms = [...new Set(list.map(locOf))];
+  const label = list.length === 1 ? `${pname(list[0])} : ${cname(froms[0])} → 보관함` : `${list.length}장을 보관함으로 뺐습니다`;
   remember(label);
-  removeKey(k); S.touched.add(S.D.cells[from].bkey); rerenderSoft([from]);
+  list.forEach(removeKey); froms.forEach(f => S.touched.add(S.D.cells[f].bkey));
+  S.sel = S.sel.filter(k => !list.includes(k));
+  rerenderSoft(froms);
   toastAct(label, '되돌리기', undo);
 }
+// ---------------------------------------------------------------- 여러 장 고르기 (Ctrl + 클릭) · 번호 표시
+function setSel(keys) { S.sel = keys; paintSel(); }
+function toggleSel(k) { const i = S.sel.indexOf(k); if (i >= 0) S.sel.splice(i, 1); else S.sel.push(k); paintSel(); }
+function clearSel() { S.sel = []; paintSel(); }
+function paintSel() {
+  document.querySelectorAll('.selk').forEach(el => { el.classList.remove('selk'); const b = el.querySelector(':scope > .sn'); if (b) b.remove(); });
+  S.sel.forEach((k, i) => document.querySelectorAll(`#wview [data-k="${k}"], #rboard [data-k="${k}"], #rtray [data-k="${k}"]`).forEach(el => {
+    el.classList.add('selk'); el.insertAdjacentHTML('beforeend', `<span class="sn">${i + 1}</span>`); }));
+  $('selN').textContent = S.sel.length; $('selbar').classList.toggle('hidden', S.sel.length < 1 || $('s3').classList.contains('hidden'));
+}
+function pick(e, k) { if (e.ctrlKey || e.metaKey) { toggleSel(k); return true; } setSel([k]); return false; }
+$('selClear').onclick = clearSel;
+document.addEventListener('keydown', e => {
+  if ($('s3').classList.contains('hidden') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'Delete') { e.preventDefault(); if (!S.sel.length) { toast('지울 사진을 먼저 클릭해서 고르세요 (여러 장은 Ctrl + 클릭)'); return; } trayMany(S.sel.slice()); }
+  else if (e.key === 'Escape' && S.sel.length) clearSel();
+});
 function reorder(k, how) {
   const ci = locOf(k); if (ci < 0 || S.D.cells[ci].locked) return;
   const a = S.cellItems[ci], i = a.indexOf(k); let j = how === 'first' ? 0 : i + how;
@@ -741,6 +780,7 @@ function restore(st) {
   if (gained !== undefined && S.D.cells[gained].bkey !== S.curB) { S.curB = S.D.cells[gained].bkey; renderAll(); }
   else rerenderSoft(changed);
   for (const ci of changed) patchCell(ci);
+  paintSel();
   if (gained !== undefined) setTimeout(() => wordCell(gained), 150);
 }
 function undo() { if (!HIST.past.length) return; const st = HIST.past.pop(); HIST.fut.push({ ...snap(), label: st.label }); restore(st); updUndo(); toast('↶ 되돌림: ' + st.label); }
@@ -758,29 +798,31 @@ document.addEventListener('keydown', e => {
 });
 // ---------------------------------------------------------------- 옮기기 메뉴 (오른쪽 클릭 또는 ⇄ 버튼)
 function openMenu(k, x, y, bsel) {
-  const it = item(k), ci = locOf(k);
+  if (!S.sel.includes(k)) setSel([k]);
+  const multi = S.sel.length > 1;
+  const it = item(k), ci = multi ? -1 : locOf(k);
   const bkey = bsel || (ci >= 0 ? S.D.cells[ci].bkey : (k[0] === 'n' && S.map[S.P[k].folder]) || S.curB);
   const b = bOf(bkey); const m = $('ctx');
   const cells = b.cells.map(c2 => { const c = S.D.cells[c2], n = S.cellItems[c2].length, cur = c2 === ci;
     const dis = cur || c.locked || n >= MAXCELL;
     return `<button class="mi ${cur ? 'cur' : ''}" data-to="${c2}" ${dis ? 'disabled' : ''}><span>${cur ? '● ' : '→ '}${esc(c.f)}</span><span>${cur ? '지금 여기' : c.locked ? '🔒' : n >= MAXCELL ? '가득 참' : n + '장'}</span></button>`; }).join('');
   const len = ci >= 0 ? S.cellItems[ci].length : 0, idx = ci >= 0 ? S.cellItems[ci].indexOf(k) : -1;
-  m.innerHTML = `<div class="ch"><img src="${it.thumb || ''}"><div><div style="font-weight:800;word-break:break-all">${esc(pname(k))}</div><div class="muted" style="font-size:12px">지금: ${esc(whereText(k))}</div></div></div>
+  m.innerHTML = `<div class="ch"><img src="${it.thumb || ''}"><div><div style="font-weight:800;word-break:break-all">${multi ? `${S.sel.length}장 고름` : esc(pname(k))}</div><div class="muted" style="font-size:12px">${multi ? '고른 순서(1, 2, 3…)대로 한꺼번에 옮겨집니다' : '지금: ' + esc(whereText(k))}</div></div></div>
     <div class="sec">이 칸으로 옮기기</div>
     <select id="ctxB">${S.D.buildings.map(x => `<option value="${esc(x.key)}" ${x.key === bkey ? 'selected' : ''}>1.${x.n} ${esc(x.name)}</option>`).join('')}</select>
     ${cells}
     ${ci >= 0 && !S.D.cells[ci].locked ? `<div class="sec">칸 안 순서</div><div class="row2">
       <button class="mi" data-ord="first" ${idx <= 0 ? 'disabled' : ''}>⇤ 맨 앞</button><button class="mi" data-ord="-1" ${idx <= 0 ? 'disabled' : ''}>← 앞</button><button class="mi" data-ord="1" ${idx >= len - 1 ? 'disabled' : ''}>뒤 →</button></div>
       <div class="sec">기타</div><button class="mi" data-act="tray"><span>보관함으로 빼기</span><span>칸에서 빼기</span></button>` : '<div class="sec">기타</div>'}
-    <button class="mi" data-act="lb"><span>크게 보기</span></button>
-    ${ci >= 0 ? '<button class="mi" data-act="go"><span>워드에서 위치 보기</span></button>' : ''}`;
+    ${multi ? `<button class="mi" data-act="tray"><span>고른 사진 모두 보관함으로 빼기</span><span>Delete</span></button><button class="mi" data-act="clear"><span>선택 풀기</span><span>Esc</span></button>` : `<button class="mi" data-act="lb"><span>크게 보기</span></button>
+    ${ci >= 0 ? '<button class="mi" data-act="go"><span>워드에서 위치 보기</span></button>' : ''}`}`;
   m.classList.remove('hidden');
   const r = m.getBoundingClientRect();
   m.style.left = Math.min(x, innerWidth - r.width - 10) + 'px'; m.style.top = Math.max(10, Math.min(y, innerHeight - r.height - 10)) + 'px';
   $('ctxB').onchange = e => { const r0 = m.getBoundingClientRect(); openMenu(k, r0.left, r0.top, e.target.value); };
   m.querySelectorAll('[data-to]').forEach(bt => bt.onclick = () => { closeMenu(); moveTo(k, +bt.dataset.to); if (S.D.cells[+bt.dataset.to].bkey !== S.curB) { S.curB = S.D.cells[+bt.dataset.to].bkey; renderAll(); } setTimeout(() => wordFocus(k), 120); });
   m.querySelectorAll('[data-ord]').forEach(bt => bt.onclick = () => { closeMenu(); reorder(k, bt.dataset.ord === 'first' ? 'first' : +bt.dataset.ord); });
-  m.querySelectorAll('[data-act]').forEach(bt => bt.onclick = () => { closeMenu(); const a = bt.dataset.act; if (a === 'tray') toTray(k); else if (a === 'lb') openLb(k); else goTo(k); });
+  m.querySelectorAll('[data-act]').forEach(bt => bt.onclick = () => { closeMenu(); const a = bt.dataset.act; if (a === 'tray') toTray(k); else if (a === 'clear') clearSel(); else if (a === 'lb') openLb(k); else goTo(k); });
 }
 function closeMenu() { $('ctx').classList.add('hidden'); }
 document.addEventListener('mousedown', e => { if (!$('ctx').classList.contains('hidden') && !e.target.closest('#ctx')) closeMenu(); }, true);
@@ -795,6 +837,7 @@ function rerenderSoft(cells) {
   renderList(); renderBoard(); renderRight(); renderSum(); $('rboard').scrollTop = st; $('rtray').scrollTop = rt;
   for (const d of document.querySelectorAll('#rtray details')) if (open.includes(d.querySelector('summary').textContent.split(' · ')[0])) d.open = true;
   for (const ci of (cells || [])) if (ci >= 0) patchCell(ci);
+  paintSel();
 }
 function flash(k) { requestAnimationFrame(() => { for (const el of document.querySelectorAll(`[data-k="${k}"]`)) flashEl(el); }); }
 function wireBoard() {
@@ -808,7 +851,7 @@ function wireBoard() {
   for (const ct of $('rboard').querySelectorAll('.ct')) ct.addEventListener('click', () => wordCell(+ct.dataset.ci));
   for (const ph of $('rboard').querySelectorAll('.ph')) {
     if (ph.getAttribute('draggable') === 'true') startDrag(ph);
-    ph.addEventListener('click', e => { if (e.target.classList.contains('x')) { toTray(ph.dataset.k); return; } if (e.target.classList.contains('mv')) { const r = e.target.getBoundingClientRect(); openMenu(ph.dataset.k, r.left, r.bottom + 4); return; } flashEl(ph); wordFocus(ph.dataset.k); });
+    ph.addEventListener('click', e => { if (e.target.classList.contains('x')) { toTray(ph.dataset.k); return; } if (e.target.classList.contains('mv')) { const r = e.target.getBoundingClientRect(); openMenu(ph.dataset.k, r.left, r.bottom + 4); return; } if (pick(e, ph.dataset.k)) return; wordFocus(ph.dataset.k); });
     ph.addEventListener('dblclick', () => openLb(ph.dataset.k));
   }
 }
@@ -818,7 +861,7 @@ function wireRight() {
     t.addEventListener('dragleave', () => t.classList.remove('over'));
     t.addEventListener('drop', e => { e.preventDefault(); t.classList.remove('over'); const k = dragKey || e.dataTransfer.getData('text/plain'); if (k) toTray(k); });
   }
-  for (const th of $('rtray').querySelectorAll('.th')) { startDrag(th); th.addEventListener('click', e => { if (e.target.classList.contains('mv')) { const r = e.target.getBoundingClientRect(); openMenu(th.dataset.k, r.left, r.bottom + 4); return; } openLb(th.dataset.k); }); }
+  for (const th of $('rtray').querySelectorAll('.th')) { startDrag(th); th.addEventListener('click', e => { if (e.target.classList.contains('mv')) { const r = e.target.getBoundingClientRect(); openMenu(th.dataset.k, r.left, r.bottom + 4); return; } pick(e, th.dataset.k); }); th.addEventListener('dblclick', () => openLb(th.dataset.k)); }
 }
 
 // ---------------------------------------------------------------- 크게 보기 · 찾기
@@ -924,7 +967,7 @@ $('cfYes').onclick = () => {
   if (S.D) for (const o of S.D.olds) if (o.thumb) URL.revokeObjectURL(o.thumb);
   if (S.dlUrl) URL.revokeObjectURL(S.dlUrl);
   Object.assign(S, { docFile: null, photoFiles: [], D: null, photos: [], P: {}, O: {}, map: {}, auto: {}, cellItems: [], curB: null, touched: new Set(), dlUrl: null });
-  W.cache.clear(); W.order = []; $('wview').innerHTML = ''; HIST.past = []; HIST.fut = []; updUndo(); closeMenu();
+  W.cache.clear(); W.order = []; $('wview').innerHTML = ''; HIST.past = []; HIST.fut = []; updUndo(); closeMenu(); S.sel = []; paintSel();
   mapSnapshot = null; $('cap').value = '4'; S.cap = 4; $('policy').value = 'tidy'; S.policy = 'tidy'; $('mode').value = 'fill'; S.mode = 'fill';
   prog(0, ''); upd(); show('s1');
 };
@@ -947,13 +990,25 @@ const GUIDE = {
     { t: '화면 생김새', img: 'g3_screen', items: [
       '<b>왼쪽</b>: 건물 목록이에요. 누르면 그 건물로 가요. <span class="tag t-x">빈 칸</span>은 사진이 없는 칸이에요.',
       '<b>가운데</b>: 진짜 워드 모양이에요. 여기 보이는 그대로 워드가 만들어져요.',
-      '<b>오른쪽 위</b>: 이 건물의 사진 칸들이에요. 사진을 한 번 누르면 가운데 워드의 그 자리로 이동해요.',
-      '<b>오른쪽 아래 보관함</b>: 아직 칸에 안 넣은 사진이에요. 찍은 시간 순서예요.',
+      '<b>오른쪽 위</b>: 이 건물의 사진 칸들이에요. 사진을 한 번 누르면 가운데 워드의 그 자리로 이동해요. (두 번 누르면 크게 보기)',
+      '<b>오른쪽 아래 보관함</b>: 아직 칸에 안 넣은 사진이에요. 찍은 시간 순서예요. 두 번 누르면 크게 보여요.',
       `다 확인했으면 ${B_('워드 만들기 →')}를 눌러요.`] },
     { t: '사진 옮기기 (끌어다 놓기)', img: 'g3_drag', items: [
       '사진을 <b>마우스로 꾹 누른 채</b> 원하는 칸으로 <b>끌어다 놓으면</b> 옮겨져요. 가운데 워드 칸에 바로 놓아도 돼요.',
       '보관함 사진도 칸으로 끌어다 넣을 수 있어요. 칸에서 빼고 싶으면 보관함으로 끌어다 놓거나 <b>×</b>를 눌러요.',
-      ['tip', '칸 하나에는 최대 8장까지 넣을 수 있어요. 장수에 맞춰 크기가 저절로 맞춰져요.'] ] },
+      ['tip', '칸 하나에는 최대 12장까지 넣을 수 있어요. 장수에 맞춰 칸이 똑같이 나뉘어요.'] ] },
+    { t: '칸 나누기 (장수별)', img: 'g3_split', items: [
+      '1장은 칸 전체, <b>2장은 좌우 반반</b>, 4장은 4등분처럼 <b>장수만큼 똑같이</b> 나눠 꽉 채워요.',
+      '<b>3·5·7장</b>처럼 홀수면 <b>맨 위에 1장을 넓게</b> 두고 아래는 똑같이 나눠요.',
+      ['tip', '사진이 칸 모양과 다르면 가운데를 기준으로 가장자리만 살짝 잘려요. 늘어나거나 찌그러지지 않아요.'] ] },
+    { t: '여러 장 한 번에 (Ctrl + 클릭)', img: 'g3_multi', items: [
+      `키보드 <span class="kbd">Ctrl</span> 을 누른 채 사진을 하나씩 클릭해요. 고른 순서대로 <b>주황색 번호</b>가 붙어요.`,
+      '아래에 <b>“○장 선택됨”</b>이 나와요. 고른 사진 중 아무거나 하나를 칸에 끌어다 놓으면 <b>번호 순서대로 전부</b> 들어가요.',
+      `${B_('⇄ 옮기기', 1)} 메뉴로 골라도 한꺼번에 옮겨져요. 선택을 풀려면 <span class="kbd">Esc</span>.`] },
+    { t: '사진 빼기 (Delete 키)', img: 'g3_delete', items: [
+      '칸 안 사진을 클릭(여러 장은 Ctrl + 클릭)해서 골라요.',
+      `키보드 <span class="kbd">Delete</span> 를 누르면 칸에서 빠져 <b>보관함</b>으로 가요. 남은 사진은 칸에 맞게 다시 꽉 차요.`,
+      ['tip', `컴퓨터에 있는 원본 사진은 지워지지 않아요. 실수했으면 ${B_('↶ 되돌리기', 1)} 또는 <span class="kbd">Ctrl</span>+<span class="kbd">Z</span>.`] ] },
     { t: '잘못 넣었을 때 고치기', img: 'g3_menu', items: [
       `사진에 마우스를 올리면 나오는 ${B_('⇄ 옮기기')}를 눌러요. (사진에서 <b>오른쪽 클릭</b>해도 돼요)`,
       '목록에서 <b>맞는 칸</b>을 누르면 바로 옮겨져요. 위 상자에서 <b>다른 건물</b>을 고를 수도 있어요.',
@@ -971,7 +1026,7 @@ const GUIDE = {
       `고칠 게 있으면 ${B_('← 뒤로가기 (수정 가능)', 1)}를 눌러 고친 뒤 다시 워드 만들기를 눌러요.`,
       ['tip', `다른 문서를 하려면 ${B_('새 작업', 1)}을 눌러요. (지금 작업은 지워져요)`] ] } ] },
 };
-const GIMG = n => `./guide2/${n}.jpg?v=20261122e`;
+const GIMG = n => `./guide2/${n}.jpg?v=20261225a`;
 function liHtml(x, i) { const tip = Array.isArray(x); return `<li class="${tip ? 'tip' : ''}"><span class="n">${tip ? '!' : i + 1}</span><span>${tip ? x[1] : x}</span></li>`; }
 let G = { key: null, i: 0 };
 function openGuide(key, i = 0) {
