@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정보통신설비 유지보수 관리 및 성능점검 계획 업로드 자동화</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="./jszip.min.js?v=20261226g"></script>
-<script src="./docx-preview.min.js?v=20261226g"></script>
+<script src="./jszip.min.js?v=20261226h"></script>
+<script src="./docx-preview.min.js?v=20261226h"></script>
 <script>
 // 멈추면 이유를 화면에 보여줌
 window.addEventListener('error', e => { const el = document.getElementById('libinfo'); if (el) el.innerHTML = '<span class="err">페이지 오류: ' + (e.message || e) + ' — Ctrl+F5로 새로고침해 주세요</span>'; });
@@ -411,8 +411,8 @@ td.wdrop.act{box-shadow:inset 0 0 0 3px #3aa0ff}
 </div></div>
 
 <script type="module">
-import { loadModel, loadExtraRefs, readDoc, analyzeOlds, preparePhoto, finishPhoto, shotTime, autoMap, makePool, oldPrep, embedMany, bestGrid, layoutCell, dot, buildDocx, photoJpeg, oldJpeg, miniDocx, decodeTo } from './engine2.js?v=20261226g';
-import * as ST from './store.js?v=20261226g';
+import { loadModel, loadExtraRefs, readDoc, analyzeOlds, preparePhoto, finishPhoto, shotTime, autoMap, makePool, oldPrep, embedMany, softFit, bestGrid, layoutCell, dot, buildDocx, photoJpeg, oldJpeg, miniDocx, decodeTo } from './engine2.js?v=20261226h';
+import * as ST from './store.js?v=20261226h';
 
 const $ = id => document.getElementById(id);
 const MAXCELL = 12;
@@ -559,6 +559,7 @@ $('start').onclick = async () => {
       const p = { id: 'n' + i, file: f, folder: folderOf(f), name: f.name, t: shotTime(f), w: r.w, h: r.h, aspect: r.aspect, info: r.info, emb: r.emb, thumb: URL.createObjectURL(r.thumb) };
       S.photos.push(p); S.P[p.id] = p; });
     ST.putMany('ana', save).then(() => renderRecords()); await loadFavs();
+    prog(0.99, '기존 사진의 고화질 원본 찾는 중…'); await matchHiRes();
     S.hit = hit;
     S.photos.sort((a, b) => +a.id.slice(1) - +b.id.slice(1));
     S.O = {}; for (const o of D.olds) S.O[o.id] = o;
@@ -569,7 +570,7 @@ $('start').onclick = async () => {
     S.map = {}; for (const f of folders) S.map[f] = S.auto[f].key;
     S.cellItems = D.cells.map(c => c.olds.slice()); S.nextId = N; S._running = false;
     S.secs = ((performance.now() - t0) / 1000).toFixed(0);
-    prog(1, `완료 · ${S.photos.length}장 분석 (${S.secs}초)${S.hit ? ` · 분석 기록에서 ${S.hit}장 바로 불러옴` : ''}`);
+    prog(1, `완료 · ${S.photos.length}장 분석 (${S.secs}초)${S.hit ? ` · 분석 기록에서 ${S.hit}장 바로 불러옴` : ''}${S.hiN ? ` · 기존 사진 ${S.hiN}장은 고화질 원본으로 바꿔 넣어요` : ''}`);
     if (S.resume && await resumeAfterStart()) return;
     renderMap(); show('s2');
   } catch (e) {
@@ -706,8 +707,8 @@ function cellHtml(ci) {
     const sc = CW / c.box.W, tiles = layoutCell(arr.map(k => item(k).aspect), c.box.W, c.box.H, S.mode);
     tiles.forEach((t, i) => { const key = arr[i], it = item(key);
       const dpr = devicePixelRatio || 1, pw = t.iw * sc * dpr, ph = t.ih * sc * dpr;
-      const need = Math.max(pw, ph) > 250; const sk = need ? skey(pw, ph) : '';
-      inner += `<div class="ph" draggable="${!c.locked}" data-k="${key}" style="position:absolute;left:${((t.x + t.ix) * sc).toFixed(1)}px;top:${((t.y + t.iy) * sc).toFixed(1)}px;width:${(t.iw * sc).toFixed(1)}px;height:${(t.ih * sc).toFixed(1)}px;margin:0"><img ${need ? `data-sk="${key}|${sk}"` : ''} src="${(need && sharpSrc(key, sk)) || it.thumb || ''}" alt="">${favHtml(key)}${key[0] === 'o' ? '<span class="badge">기존</span>' : ''}${c.locked ? '' : '<span class="mv" title="다른 칸으로 옮기기">⇄ 옮기기</span><span class="x" title="보관함으로">×</span>'}</div>`; });
+      const soft = softOf(key, t.iw, t.ih), need = soft || !!hiOf(key) || Math.max(pw, ph) > 250; const sk = need ? skey(pw, ph) + (soft ? 's' : '') : '';
+      inner += `<div class="ph" draggable="${!c.locked}" data-k="${key}" style="position:absolute;left:${((t.x + t.ix) * sc).toFixed(1)}px;top:${((t.y + t.iy) * sc).toFixed(1)}px;width:${(t.iw * sc).toFixed(1)}px;height:${(t.ih * sc).toFixed(1)}px;margin:0"><img ${need ? `data-sk="${key}|${sk}"` : ''} src="${(need && sharpSrc(key, sk)) || it.thumb || ''}" alt="">${favHtml(key)}${key[0] === 'o' ? `<span class="badge">${hiOf(key) ? '기존 · 고화질' : '기존'}</span>` : ''}${c.locked ? '' : '<span class="mv" title="다른 칸으로 옮기기">⇄ 옮기기</span><span class="x" title="보관함으로">×</span>'}</div>`; });
   } else inner = '<div class="hint">사진을 여기로<br>끌어다 놓으세요</div>';
   const cnt = arr.length ? `<span class="tag ${arr.length > S.cap ? 't-q' : 't-ok'} cnt">${arr.length}장</span>` : '<span class="tag t-x cnt">빈 칸</span>';
   return `<div class="cell" style="--cw:${CW}px"><div class="ct" data-ci="${ci}" title="누르면 왼쪽 워드의 이 칸으로 이동">${esc(c.f)}${c.locked ? ' <span class="tag t-g">🔒 그대로 둠</span>' : ''}${cnt}</div>
@@ -861,20 +862,51 @@ async function showWord(bkey) {
   applyZoom();
   if (W.pendingGo) { const k = W.pendingGo; W.pendingGo = null; wordFocus(k); }
 }
+// 기존 사진 → 같은 사진의 고화질 원본이 올라와 있으면 그것으로 (③)
+function hiOf(k) { const it = item(k); return k[0] === 'o' && it && it.hi && S.P[it.hi] ? S.P[it.hi] : null; }
+function srcDims(k) { const h = hiOf(k); if (h) return [h.w, h.h]; const it = item(k); return [it.w, it.h]; }
+// 늘리면 흐려질 칸인지 (칸 크기 twips) → 사진 전체 + 흐린 배경 (②)
+function softOf(k, twTw, thTw) { const [w, h] = srcDims(k); return !!(w && h && softFit(w, h, twTw / 1440, thTw / 1440)); }
+async function renderSrc(k, pw, ph, soft) {
+  const it = item(k), h = hiOf(k);
+  if (h) return await photoJpeg(h.file, h.info, h.w, h.h, pw, ph, soft);
+  return k[0] === 'n' ? await photoJpeg(it.file, it.info, it.w, it.h, pw, ph, soft) : await oldJpeg(it.full, pw, ph, soft);
+}
+// 기존 사진과 같은 사진을 올린 사진 중에서 찾기 (모양이 거의 같고 가로세로 비율도 같을 때만)
+// 1단계: AI 모양 비교로 후보 → 2단계: 작은 흑백 그림 픽셀 비교로 「같은 사진」인지 확인 (다른 사진을 잘못 바꾸지 않게)
+async function grayVec(it) {
+  if (it._g) return it._g;
+  try { const bm = await createImageBitmap(await (await fetch(it.thumb)).blob()); const c = new OffscreenCanvas(24, 24), g = c.getContext('2d');
+    g.drawImage(bm, 0, 0, 24, 24); bm.close(); const d = g.getImageData(0, 0, 24, 24).data, v = new Float32Array(576); let m = 0;
+    for (let i = 0; i < 576; i++) { v[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; m += v[i]; } m /= 576; let n = 0;
+    for (let i = 0; i < 576; i++) { v[i] -= m; n += v[i] * v[i]; } n = Math.sqrt(n) || 1; for (let i = 0; i < 576; i++) v[i] /= n; return (it._g = v);
+  } catch (e) { return null; }
+}
+async function matchHiRes() {
+  const P = S.photos.filter(p => p.emb && p.w); let n = 0;
+  for (const o of S.D.olds) { if (o.bad || !o.emb) continue; o.hi = null;
+    const ar = o.w / o.h, cand = [];
+    for (const p of P) { if (p.w * p.h < o.w * o.h * 1.5) continue; const pa = p.w / p.h; if (Math.abs(pa / ar - 1) > 0.12) continue; const v = dot(o.emb, p.emb); if (v > 0.88) cand.push([v, p]); }
+    if (!cand.length) continue; cand.sort((a, b) => b[0] - a[0]);
+    const go = await grayVec(o); if (!go) continue;
+    for (const [, p] of cand.slice(0, 3)) { const gp = await grayVec(p); if (!gp) continue; let c = 0; for (let i = 0; i < 576; i++) c += go[i] * gp[i]; if (c > 0.9) { o.hi = p.id; n++; break; } }
+  }
+  S.hiN = n; return n;
+}
 // 칸 크기에 딱 맞춘 선명한 사진 (필요한 크기만 만들어 가볍게, 한 번 만든 건 다시 씀)
 const SHQ = { q: [], busy: 0 };
 function skey(w, h) { const bw = Math.max(96, Math.ceil(w / 64) * 64); return `${bw}x${Math.max(64, Math.round(bw * h / w))}`; }
 function sharpSrc(k, sk) {
   const it = item(k); if (!it) return null; it.sh = it.sh || new Map();
   const e = it.sh.get(sk); if (e) return e.url || null;
-  it.sh.set(sk, {}); const [w, h] = sk.split('x').map(Number); SHQ.q.push([k, sk, w, h]); pumpSharp(); return null;
+  it.sh.set(sk, {}); const [w, h] = sk.split('x').map(parseFloat); SHQ.q.push([k, sk, w, h]); pumpSharp(); return null;
 }
 function pumpSharp() {
   while (SHQ.busy < 2 && SHQ.q.length) {
     const [k, sk, w, h] = SHQ.q.shift(); SHQ.busy++;
     (async () => {
       const it = item(k);
-      const blob = k[0] === 'n' ? await photoJpeg(it.file, it.info, it.w, it.h, w, h) : await oldJpeg(it.full, w, h);
+      const blob = await renderSrc(k, w, h, sk.endsWith('s'));
       const url = URL.createObjectURL(blob); it.sh.get(sk).url = url;
       document.querySelectorAll(`img[data-sk="${k}|${sk}"]`).forEach(im => { im.src = url; });
     })().catch(() => {}).finally(() => { SHQ.busy--; pumpSharp(); });
@@ -890,7 +922,7 @@ function patchCell(ci) {
   const tiles = layoutCell(arr.map(k => item(k).aspect), c.box.W, c.box.H, S.mode);
   let html = `<div style="${box}">`;
   const f = (96 / 72) * (W.z || 1) * (devicePixelRatio || 1);
-  tiles.forEach((t, i) => { const key = arr[i]; const sk = skey(t.iw / 20 * f, t.ih / 20 * f); const src = sharpSrc(key, sk) || item(key).thumb;
+  tiles.forEach((t, i) => { const key = arr[i]; const sk = skey(t.iw / 20 * f, t.ih / 20 * f) + (softOf(key, t.iw, t.ih) ? 's' : ''); const src = sharpSrc(key, sk) || item(key).thumb;
     html += `<div class="wph" data-k="${key}" draggable="${!c.locked}" style="position:absolute;margin:0;left:${((t.x + t.ix) / 20).toFixed(2)}pt;top:${((t.y + t.iy) / 20).toFixed(2)}pt;width:${(t.iw / 20).toFixed(2)}pt;height:${(t.ih / 20).toFixed(2)}pt"><img data-sk="${key}|${sk}" src="${src}" alt="">${favHtml(key)}${c.locked ? '' : '<span class="mv" title="다른 칸으로 옮기기">⇄ 옮기기</span>'}</div>`; });
   td.innerHTML = html + '</div>'; td._st = 'new';
 }
@@ -1241,6 +1273,7 @@ async function addExtraPhotos(files, ci, folderName) {
     } catch (e) { console.error(e); }
   }
   if (!keys.length) { toast('사진을 읽지 못했습니다'); return; }
+  const hiBefore = S.hiN || 0; await matchHiRes(); if (S.hiN > hiBefore) { const cb = bOf(S.curB); if (cb) cb.cells.forEach(patchCell); toast(`기존 사진 ${S.hiN - hiBefore}장을 고화질 원본으로 바꿔 넣었어요`); }
   if (ci !== undefined && ci >= 0 && !S.D.cells[ci].locked) { S.sel = []; moveMany(keys, ci, null); }
   else { rerenderSoft(); setSel(keys); toastAct(`${keys.length}장을 불러왔습니다${dup.length ? ` (이미 있던 ${dup.length}장은 건너뜀)` : ''} — 오른쪽 ‘건물 미지정 사진’에 있어요`, '보기', () => goTo(keys[0])); }
 }
@@ -1423,7 +1456,7 @@ $('build').onclick = async () => {
   try {
     const getSource = async (k, pw, ph) => {
       const it = item(k);
-      return k[0] === 'n' ? await photoJpeg(it.file, it.info, it.w, it.h, pw, ph) : await oldJpeg(it.full, pw, ph);
+      return await renderSrc(k, pw, ph, softOf(k, pw / 200 * 1440, ph / 200 * 1440));
     };
     const res = await buildDocx(D, plan, getSource, (d, t, msg) => {
       $('bbar').style.width = (t ? d / t * 100 : 100) + '%'; $('btxt').textContent = Math.round(t ? d / t * 100 : 100) + '%';
@@ -1699,6 +1732,12 @@ const GUIDE = {
       '<b>기존 사진</b>: 워드에 원래 있던 사진을 두고 칸에 맞게 정리할지, 지우고 새로 넣을지 골라요.',
       `<b>찾기</b> (${K('Ctrl','F')}): 한 글자만 써도 바로 목록이 나와요. 자세한 건 ‘찾기’ 장을 보세요.`,
       '<b>★ 숫자</b>: 즐겨찾기한 사진 수예요. 누르면 오른쪽 즐겨찾기 상자로 가요.'] },
+    { t: '사진을 선명하게 (기존 저화질 사진 · 고화질 원본)', img: null, items: [
+      '워드에 원래 들어 있던 사진(「기존」 표시)은 작게 줄여 둔 사진이 많아요(짧은 쪽 약 600픽셀). 좁은 칸에 꽉 채우면 늘어나서 흐려져요.',
+      '<b>① 고화질 원본으로 바꾸기:</b> 그 사진의 휴대폰 원본을 같이 올리면(처음 사진 폴더 또는 「📂 폴더에서 불러오기」) AI가 <b>같은 사진</b>을 찾아 그 칸은 원본으로 넣어요. 칸에 <b>「기존 · 고화질」</b> 표시가 붙어요.',
+      '<b>② 원본이 없으면:</b> 많이 늘려야 하는 사진만 골라 <b>사진 전체를 늘리지 않고 가운데</b>에 두고, 남는 곳은 같은 사진을 <b>흐리게 깔아 틈 없이</b> 채워요. 덜 늘려도 되는 사진은 그대로 꽉 채워요.',
+      '<b>③ 손실 줄이기:</b> 기존 사진은 압축을 덜 해서 저장하고, 자를 필요도 줄일 필요도 없는 사진은 <b>원래 파일 그대로</b> 써서 가볍고 빨라요.',
+      ['tip', '같은 사진인지는 AI 모양 비교 + 작은 그림 픽셀 비교 두 번으로 확인해서, 다른 사진으로 잘못 바뀌지 않게 했어요.'] ] },
     { t: '오른쪽 클릭 메뉴', img: 'g3_ctx', items: [
       '<b>빈 칸 · 사진 칸 · 보관함</b> 어디서든 오른쪽 클릭하면 이 프로그램 메뉴가 나와요. (인터넷 창 메뉴 대신)',
       `<b>붙여넣기</b> ${K('Ctrl','V')}: ${K('Ctrl','C')}로 담아 둔 사진, 또는 화면 캡처해서 복사한 그림을 이 칸에 넣어요.`,
@@ -1767,7 +1806,7 @@ const GUIDE = {
       `나중에 고칠 게 생기면 처음 화면이나 이 목록에서 ${B_('▶ 이어서 하기')}를 누르면 돼요.`,
       '이번 배치는 <b>학습</b>에도 저장돼서, 같은 사진이나 비슷한 사진을 다음에 자동 배치할 때 내가 고친 대로 더 잘 맞춰요.'] } ] },
 };
-const GIMG = n => `./guide2/${n}.jpg?v=20261226g`;
+const GIMG = n => `./guide2/${n}.jpg?v=20261226h`;
 function liHtml(x, i) { const tip = Array.isArray(x); return `<li class="${tip ? 'tip' : ''}"><span class="n">${tip ? '!' : i + 1}</span><span>${tip ? x[1] : x}</span></li>`; }
 let G = { key: null, i: 0 };
 function openGuide(key, i = 0) {

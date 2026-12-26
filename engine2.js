@@ -1,5 +1,5 @@
 // 정보통신설비 성능점검 — 현황사진 자동 배치 엔진 v2 (모든 처리는 이 PC 브라우저 안에서만)
-import * as ort from './ort.wasm.bundle.min.mjs?v=20261226g';
+import * as ort from './ort.wasm.bundle.min.mjs?v=20261226h';
 
 const NS = {
   w: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
@@ -62,7 +62,7 @@ export async function initSession(wasm, model) {
 }
 export async function loadExtraRefs() {
   try {
-    const j = await (await fetch('./refs_extra.json?v=20261226g')).json();
+    const j = await (await fetch('./refs_extra.json?v=20261226h')).json();
     return j.refs.map(r => ({ label: normFac(r.label), emb: b64ToF32(r.emb), src: 'extra' }));
   } catch (e) { return []; }
 }
@@ -127,7 +127,7 @@ export async function oldPrep(blob, rot, flipH, flipV) {
 export async function makePool(n) {
   if (!MB.model || typeof Worker === 'undefined') return null;
   const mk = () => new Promise((res, rej) => {
-    const w = new Worker(new URL('./aiworker.js?v=20261226g', import.meta.url), { type: 'module' });
+    const w = new Worker(new URL('./aiworker.js?v=20261226h', import.meta.url), { type: 'module' });
     const to = setTimeout(() => { w.terminate(); rej(new Error('timeout')); }, 60000);
     w.onmessage = e => { clearTimeout(to); e.data.ready ? res(w) : (w.terminate(), rej(new Error(e.data.err || 'init'))); };
     w.onerror = e => { clearTimeout(to); w.terminate(); rej(e); };
@@ -592,7 +592,9 @@ function coverDraw(src, sw, sh, pw, ph) {
   const c = new OffscreenCanvas(pw, ph), g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
   g.drawImage(src, (pw - dw) / 2, (ph - dh) / 2, dw, dh); return c;
 }
-export async function photoJpeg(file, info, sw, sh, pw, ph) {
+export async function photoJpeg(file, info, sw, sh, pw, ph, soft) {
+  if (soft) { const c0 = Math.min(1, Math.min(pw / sw, ph / sh)); const bmp = await decodeTo(file, info, Math.max(1, Math.round(sw * c0)), Math.max(1, Math.round(sh * c0)));
+    const c = softDraw(bmp, bmp.width, bmp.height, pw, ph); bmp.close(); return await c.convertToBlob({ type: 'image/jpeg', quality: 0.85 }); }
   const s = Math.min(1, Math.max(pw / sw, ph / sh));          // 원본보다 크게 키우지 않음
   const dw = Math.max(1, Math.round(sw * s)), dh = Math.max(1, Math.round(sh * s));
   const bmp = await decodeTo(file, info, dw, dh);
@@ -600,9 +602,33 @@ export async function photoJpeg(file, info, sw, sh, pw, ph) {
   const c = coverDraw(bmp, dw, dh, Math.max(16, Math.round(pw * k)), Math.max(16, Math.round(ph * k))); bmp.close();
   return await c.convertToBlob({ type: 'image/jpeg', quality: JPEG_Q });
 }
-export async function oldJpeg(blob, pw, ph) {
+// 저화질 사진을 크게 늘려야 하는 칸인지 (늘리면 흐려짐) — 칸 크기(인치)와 사진 픽셀로 판단
+export function softFit(sw, sh, twIn, thIn) {
+  const e = Math.max(twIn * 96 / sw, thIn * 96 / sh);           // 화면 100%에서 몇 배로 늘어나는지
+  const art = twIn / thIn, arp = sw / sh, kept = Math.min(art / arp, arp / art);   // 꽉 채울 때 사진이 남는 비율
+  return (e > 0.85 && kept < 0.75) || e > 1.2;
+}
+// 사진 전체를 늘리지 않고 가운데에 두고, 남는 곳은 같은 사진을 흐리게 깔아 틈 없이 채움
+function softDraw(src, sw, sh, pw, ph) {
+  pw *= 0.75; ph *= 0.75;                                          // 흐린 배경이 넓어 150DPI면 충분 (가볍게)
+  const c0 = Math.min(pw / sw, ph / sh), k = c0 > 1 ? 1 / c0 : 1;        // 원본보다 크게 만들지 않음
+  const W = Math.max(16, Math.round(pw * k)), H = Math.max(16, Math.round(ph * k));
+  const c = new OffscreenCanvas(W, H), g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+  const cs = Math.max(W / sw, H / sh), bl = Math.max(6, Math.round(Math.max(W, H) / 45));
+  g.filter = `blur(${bl}px) brightness(0.95) saturate(0.85)`;
+  g.drawImage(src, (W - sw * cs) / 2 - bl * 2, (H - sh * cs) / 2 - bl * 2, sw * cs + bl * 4, sh * cs + bl * 4);
+  g.filter = 'none'; g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(0, 0, W, H);
+  const s = Math.min(W / sw, H / sh), dw = Math.round(sw * s), dh = Math.round(sh * s);
+  g.drawImage(src, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
+  return c;
+}
+const isJpegBlob = async b => { try { const u = new Uint8Array(await b.slice(0, 3).arrayBuffer()); return u[0] === 0xFF && u[1] === 0xD8 && u[2] === 0xFF; } catch (e) { return false; } };
+export async function oldJpeg(blob, pw, ph, soft) {
   const b = await createImageBitmap(blob);
+  if (soft) { const c = softDraw(b, b.width, b.height, pw, ph); b.close(); return await c.convertToBlob({ type: 'image/jpeg', quality: 0.85 }); }
+  // 자를 필요도 줄일 필요도 없으면 원래 파일 그대로 (다시 압축 안 함 → 가장 선명 · 가볍고 빠름)
+  if (Math.abs((pw / ph) / (b.width / b.height) - 1) < 0.015 && pw >= b.width * 0.97 && await isJpegBlob(blob)) { b.close(); return blob; }
   const lim = Math.max(pw / b.width, ph / b.height) > 1 ? 1 / Math.max(pw / b.width, ph / b.height) : 1;
   const c = coverDraw(b, b.width, b.height, Math.max(16, Math.round(pw * lim)), Math.max(16, Math.round(ph * lim))); b.close();
-  return await c.convertToBlob({ type: 'image/jpeg', quality: JPEG_Q });
+  return await c.convertToBlob({ type: 'image/jpeg', quality: 0.86 });   // 기존 사진은 한 번 더 압축되므로 손실 적게
 }
