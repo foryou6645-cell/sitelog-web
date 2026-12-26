@@ -1,5 +1,5 @@
 // 정보통신설비 성능점검 — 현황사진 자동 배치 엔진 v2 (모든 처리는 이 PC 브라우저 안에서만)
-import * as ort from './ort.wasm.bundle.min.mjs?v=20261225a';
+import * as ort from './ort.wasm.bundle.min.mjs?v=20261226c';
 
 const NS = {
   w: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
@@ -14,6 +14,7 @@ export const DPI = 200;          // 워드에 넣는 사진 해상도 (인쇄 �
 export const JPEG_Q = 0.8;
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 let session = null;
+const MB = { wasm: null, model: null };   // 일꾼(Worker)에게 나눠 줄 모델
 
 // ------------------------------------------------------------ 모델
 async function fetchWithProgress(url, onBytes) {
@@ -48,14 +49,20 @@ export async function loadModel(onProgress) {
     fetchWithProgress('./ort-wasm-simd-threaded.wasm', (g, t) => { parts.wasm = [g, t || parts.wasm[1]]; tick(); }),
     fetchModel((g, t) => { parts.model = [g, t]; tick(); }),
   ]);
+  MB.wasm = wasm; MB.model = model;
   ort.env.wasm.wasmBinary = wasm;
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.proxy = false;
   session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'] });
 }
+// 일꾼 안에서 모델 준비
+export async function initSession(wasm, model) {
+  ort.env.wasm.wasmBinary = wasm; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
+  session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'] });
+}
 export async function loadExtraRefs() {
   try {
-    const j = await (await fetch('./refs_extra.json?v=20261225a')).json();
+    const j = await (await fetch('./refs_extra.json?v=20261226c')).json();
     return j.refs.map(r => ({ label: normFac(r.label), emb: b64ToF32(r.emb), src: 'extra' }));
   } catch (e) { return []; }
 }
@@ -80,6 +87,73 @@ export async function embedCanvas(cv) {
   }
   const res = await session.run({ x: new ort.Tensor('float32', out, [1, 3, 224, 224]) });
   return l2(Float32Array.from(res.f.data));
+}
+
+// 여러 장을 한 번에 (묶어서 돌리면 한 장씩보다 빠름)
+export async function embedMany(cvs) {
+  const n = 224 * 224, B = cvs.length, out = new Float32Array(B * 3 * n);
+  cvs.forEach((cv, b) => {
+    const ox = Math.floor((cv.width - 224) / 2), oy = Math.floor((cv.height - 224) / 2);
+    const px = cv.getContext('2d').getImageData(Math.max(0, ox), Math.max(0, oy), 224, 224).data, o = b * 3 * n;
+    for (let i = 0; i < n; i++) {
+      out[o + i] = (px[i * 4] / 255 - MEAN[0]) / STD[0];
+      out[o + n + i] = (px[i * 4 + 1] / 255 - MEAN[1]) / STD[1];
+      out[o + 2 * n + i] = (px[i * 4 + 2] / 255 - MEAN[2]) / STD[2];
+    }
+  });
+  const res = await session.run({ x: new ort.Tensor('float32', out, [B, 3, 224, 224]) });
+  const D = res.f.data.length / B;
+  return cvs.map((_, b) => l2(Float32Array.from(res.f.data.subarray(b * D, (b + 1) * D))));
+}
+
+// 기존(워드 안) 사진 1장: 회전·뒤집기 반영한 작은 그림. 돌아간 사진만 원본 크기 그림을 새로 만듦
+export async function oldPrep(blob, rot, flipH, flipV) {
+  const b = await createImageBitmap(blob);
+  const q = ((Math.round(rot / 5400000) % 4) + 4) % 4;
+  const sw = q % 2 ? b.height : b.width, sh = q % 2 ? b.width : b.height;
+  const draw = (W, H) => { const c = new OffscreenCanvas(W, H), g = c.getContext('2d');
+    g.translate(W / 2, H / 2); g.rotate(q * Math.PI / 2); g.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+    const dw = q % 2 ? H : W, dh = q % 2 ? W : H; g.drawImage(b, -dw / 2, -dh / 2, dw, dh); return c; };
+  const k = Math.min(1, 1800 / Math.max(sw, sh)), big = draw(Math.round(sw * k), Math.round(sh * k));   // 예전과 같은 결과가 나오도록 같은 순서로 줄임
+  const sc = 256 / Math.min(big.width, big.height);
+  const cv = new OffscreenCanvas(Math.max(224, Math.round(big.width * sc)), Math.max(224, Math.round(big.height * sc)));
+  cv.getContext('2d').drawImage(big, 0, 0, cv.width, cv.height);
+  const full = (q || flipH || flipV) ? await big.convertToBlob({ type: 'image/jpeg', quality: 0.9 }) : null;
+  b.close();
+  return { cv, w: big.width, h: big.height, aspect: big.width / big.height, full };
+}
+
+// ------------------------------------------------------------ 일꾼 여러 명이 동시에 분석 (CPU 코어 수만큼)
+export async function makePool(n) {
+  if (!MB.model || typeof Worker === 'undefined') return null;
+  const mk = () => new Promise((res, rej) => {
+    const w = new Worker(new URL('./aiworker.js?v=20261226c', import.meta.url), { type: 'module' });
+    const to = setTimeout(() => { w.terminate(); rej(new Error('timeout')); }, 60000);
+    w.onmessage = e => { clearTimeout(to); e.data.ready ? res(w) : (w.terminate(), rej(new Error(e.data.err || 'init'))); };
+    w.onerror = e => { clearTimeout(to); w.terminate(); rej(e); };
+    w.postMessage({ init: 1, wasm: MB.wasm.slice(0), model: MB.model.slice(0) });
+  });
+  const got = (await Promise.allSettled(Array.from({ length: n }, mk))).filter(r => r.status === 'fulfilled').map(r => r.value);
+  if (!got.length) return null;
+  return {
+    size: got.length,
+    // jobs: [{kind:'photo', file} | {kind:'old', blob, rot, flipH, flipV}] → 같은 순서의 결과. onDone(i, result) 바로바로 알려 줌
+    async run(jobs, onDone, batch = 4) {
+      const out = new Array(jobs.length); let next = 0;
+      const one = w => new Promise(res => {
+        const step = () => {
+          if (next >= jobs.length) { res(); return; }
+          const from = next, items = jobs.slice(from, from + batch); next += items.length;
+          w.onmessage = e => { e.data.res.forEach((r, j) => { out[from + j] = r; onDone && onDone(from + j, r); }); step(); };
+          w.postMessage({ items });
+        };
+        step();
+      });
+      await Promise.all(got.map(one));
+      return out;
+    },
+    close() { got.forEach(w => w.terminate()); },
+  };
 }
 
 // ------------------------------------------------------------ 사진 읽기
