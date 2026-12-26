@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정보통신설비 유지보수 관리 및 성능점검 계획 업로드 자동화</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="./jszip.min.js?v=20261226c"></script>
-<script src="./docx-preview.min.js?v=20261226c"></script>
+<script src="./jszip.min.js?v=20261226d"></script>
+<script src="./docx-preview.min.js?v=20261226d"></script>
 <script>
 // 멈추면 이유를 화면에 보여줌
 window.addEventListener('error', e => { const el = document.getElementById('libinfo'); if (el) el.innerHTML = '<span class="err">페이지 오류: ' + (e.message || e) + ' — Ctrl+F5로 새로고침해 주세요</span>'; });
@@ -166,6 +166,30 @@ td.wdrop.act{box-shadow:inset 0 0 0 3px #3aa0ff}
 .findres .fh{font-size:12px;color:#56657a;padding:6px 8px}
 .favchip{border:1.5px solid #f5c451!important;background:#fff8e6!important;color:#8a5a00!important}
 .cf .in h3{white-space:pre-line}
+.rc .rhd{background:linear-gradient(120deg,var(--navy),var(--navy2) 60%,var(--teal));color:#fff;padding:18px 24px}.rc .rhd h2{margin:4px 0 2px;font-size:20px}.rc .rhd .s{font-size:13px;opacity:.85}
+.rc .rbd{padding:18px 24px}
+.rcH{font-weight:800;font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rcTag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700;margin:2px 3px 0 0}
+.rcG{background:#e6f7f3;color:#0e7c6e}.rcR{background:#fde8e8;color:var(--red2)}.rcA{background:var(--amberbg);color:var(--amber)}.rcB{background:#e9eef4;color:#3b4a5e}
+.rcBk{display:grid;grid-template-columns:30px 1.3fr 1fr 2.2fr;gap:14px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.rcBk.new{border-color:#22c3a6;background:#f3fcfa}
+.rcBk .ic{font-size:22px}.rcBk .nm{font-weight:800;font-size:14.5px;word-break:break-all}.rcBk .dt{font-size:12.5px;color:var(--sub);margin-top:2px}
+.rcActs{display:flex;flex-direction:column;gap:6px}
+.rcAct{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+.rcAct .pill{padding:7px 12px;font-size:12.5px;justify-content:center}
+.rcAct .ex{font-size:12px;color:var(--sub);line-height:1.45}
+.rcEmpty{border:1.5px dashed #c8d3df;border-radius:14px;padding:16px;color:var(--sub);font-size:13.5px;background:var(--soft)}
+.rcRow{display:flex;gap:14px;align-items:flex-start;margin-top:16px;flex-wrap:wrap}
+.rcBox{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;min-width:300px}
+.rcCmp{width:100%;border-collapse:collapse;font-size:12.8px}.rcCmp th,.rcCmp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}.rcCmp th{background:var(--soft);font-weight:800}
+.rcSet{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;font-size:13.5px}
+.rcSet .ex{grid-column:1/3;font-size:12px;color:var(--sub);margin-top:-4px;margin-bottom:6px;line-height:1.45}
+.rcTgl{width:42px;height:24px;border-radius:99px;background:#c8d3df;position:relative;border:0;cursor:pointer;padding:0}.rcTgl:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.rcTgl.on{background:var(--teal)}.rcTgl.on:after{left:21px}
+.rcFlow{display:flex;gap:8px;align-items:stretch;margin-top:8px}.rcFlow div{flex:1;background:var(--soft);border-radius:10px;padding:9px 10px;font-size:12.5px;line-height:1.45}.rcFlow b{color:var(--teal)}.rcFlow .ar{flex:0;align-self:center;color:#9aa8b8;background:none;padding:0;font-size:18px}
+.rcResume{background:#e9faf6;border:2px solid #22c3a6;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.rcOk{background:#e9faf6;border:1.5px solid #9fdccf;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 12px}
+@media (max-width:1100px){.rcBk{grid-template-columns:30px 1fr}.rcBk>div:nth-child(3),.rcBk .rcActs{grid-column:1/3}}
 .kt{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 10px}.kt th,.kt td{border-bottom:1px solid #e3e8ef;padding:8px 10px;text-align:left}.kt th{background:#0b1f3a;color:#fff;font-weight:700}.kt tr:nth-child(odd) td{background:#f6f9fc}.kt .kbd{margin:0 2px}
 .sn{position:absolute;left:4px;top:4px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#e08a2c;color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:3;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .selbar{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:99px;padding:9px 12px 9px 20px;font-size:14px;font-weight:700;z-index:79;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(11,31,58,.35);white-space:nowrap}
@@ -253,6 +277,7 @@ td.wdrop.act{box-shadow:inset 0 0 0 3px #3aa0ff}
   <div class="card">
     <div class="hd"><div class="lab">Step 1 · Upload</div><h2>워드 파일과 사진 폴더를 올려 주세요</h2><p>사진은 폴더째 올리면 폴더 이름으로 건물을 자동 연결합니다 (예: 서산성능점검 폴더 통째로)</p></div>
     <div class="bd">
+      <div class="rcResume hidden" id="resumeBar"></div>
       <div class="gstrip"><span class="gt">이 화면에서 할 일</span><span class="st"><span class="n">1</span>워드 고르기</span><span class="ar2">→</span><span class="st"><span class="n">2</span>사진 폴더 고르기</span><span class="ar2">→</span><span class="st"><span class="n">3</span>자동 배치 시작</span><button class="pill o sm" data-guide="s1">📖 그림으로 보기</button></div>
       <div class="up">
         <div class="drop" id="dropDoc">
@@ -278,6 +303,7 @@ td.wdrop.act{box-shadow:inset 0 0 0 3px #3aa0ff}
       <div class="muted" id="libinfo" style="margin-top:10px">프로그램 준비 중…</div>
     </div>
   </div>
+  <div class="card rc" id="recCard"></div>
 </main>
 
 <!-- 2. 폴더 → 건물 -->
@@ -332,6 +358,7 @@ td.wdrop.act{box-shadow:inset 0 0 0 3px #3aa0ff}
         <button class="pill r" id="restart">새 작업</button>
       </div>
       <div class="muted" style="margin-top:14px">계통도·도형·표는 손대지 않고, 사진이 있는 현황사진 칸만 칸 크기에 맞춰 다시 만들었습니다.</div>
+      <div id="recS4" style="margin-top:18px"></div>
     </div>
   </div>
 </main>
@@ -354,7 +381,8 @@ td.wdrop.act{box-shadow:inset 0 0 0 3px #3aa0ff}
 </div></div>
 
 <script type="module">
-import { loadModel, loadExtraRefs, readDoc, analyzeOlds, preparePhoto, finishPhoto, shotTime, autoMap, makePool, bestGrid, layoutCell, dot, buildDocx, photoJpeg, oldJpeg, miniDocx, decodeTo } from './engine2.js?v=20261226c';
+import { loadModel, loadExtraRefs, readDoc, analyzeOlds, preparePhoto, finishPhoto, shotTime, autoMap, makePool, oldPrep, embedMany, bestGrid, layoutCell, dot, buildDocx, photoJpeg, oldJpeg, miniDocx, decodeTo } from './engine2.js?v=20261226d';
+import * as ST from './store.js?v=20261226d';
 
 const $ = id => document.getElementById(id);
 const MAXCELL = 12;
@@ -364,7 +392,7 @@ window.__app = S;
 
 // ---------------------------------------------------------------- 공통
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('act'); el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2200); }
-function show(id) { for (const s of ['s1', 's2', 's3', 's4']) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); $('selbar').classList.toggle('hidden', id !== 's3' || !S.sel.length); }
+function show(id) { if (id === 's1' || id === 's4') setTimeout(() => renderRecords(), 0); for (const s of ['s1', 's2', 's3', 's4']) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); $('selbar').classList.toggle('hidden', id !== 's3' || !S.sel.length); }
 function prog(p, txt) { $('pbar').style.width = (p * 100).toFixed(1) + '%'; $('ptxt').textContent = Math.round(p * 100) + '%'; if (txt !== undefined) $('pinfo').textContent = txt; }
 const fmtT = t => { if (!t) return ''; const d = new Date(t); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
 const esc = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
@@ -451,38 +479,57 @@ $('start').onclick = async () => {
   try {
     prog(0.01, '워드 여는 중…');
     S.D = await readDoc(S.docFile, t => prog(0.02, t));
+    try { S.learned = (await ST.getAll('learn')).map(r => ({ label: r.fn, emb: r.emb })); } catch (e) { S.learned = []; }
+    S._refList = null;
     const D = S.D;
     if (!D.cells.length) throw new Error('이 워드에서 "현황사진" 칸을 찾지 못했습니다. 성능점검 워드가 맞는지 확인해 주세요.');
     prog(0.04, `현황사진 칸 ${D.cells.length}개 · 건물 ${D.buildings.length}개 찾음. 기존 사진 ${D.olds.length}장 학습 중…`);
     const files = S.photoFiles.slice(); const N = files.length, NO = D.olds.length;
     S.photos = []; S.P = {}; let failed = 0;
-    // 일꾼 여러 명(CPU 코어 수만큼)이 기존 사진 + 새 사진을 한 줄로 이어서 동시에 분석
+    // ① 분석 기록에서 찾기 — 전에 분석한 사진은 다시 분석하지 않음
+    prog(0.05, '분석 기록에서 전에 본 사진 찾는 중…');
+    const okeys = D.olds.map(o => o.target ? ST.oldKey(S.docFile, o.target) : null);
+    const pkeys = files.map(f => ST.photoKey(f));
+    let cached = new Map(); try { cached = await ST.getMany('ana', okeys.filter(Boolean).concat(pkeys)); } catch (e) { cached = new Map(); }
+    for (const o of D.olds) { const f = o.target && D.zip.file('word/' + o.target.replace(/^\/?word\//, '')); o._blob = f ? await f.async('blob') : null; }
+    const jobs = [], jobAt = [];    // jobAt[j] = ['o', i] | ['p', i]
+    D.olds.forEach((o, i) => { if (!o._blob) return; if (cached.has(okeys[i])) return; jobs.push({ kind: 'old', blob: o._blob, rot: o.rot, flipH: o.flipH, flipV: o.flipV }); jobAt.push(['o', i]); });
+    files.forEach((f, i) => { if (cached.has(pkeys[i])) return; jobs.push({ kind: 'photo', file: f }); jobAt.push(['p', i]); });
+    const hit = NO + N - jobs.length - D.olds.filter(o => !o._blob).length;
+    // ② 처음 보는 사진만 분석 — 일꾼 여러 명(CPU 코어 수만큼)이 동시에
     const nW = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
-    prog(0.05, `분석 준비 중 (동시 작업 ${nW}개)…`);
-    let pool = null; try { pool = nW > 1 ? await makePool(nW) : null; } catch (e) { pool = null; }
-    const ta = performance.now(); let doneN = 0; const TOT = NO + N;
+    let pool = null;
+    if (jobs.length > 8 && nW > 1) { prog(0.06, `분석 준비 중 (동시 작업 ${nW}개)…`); try { pool = await makePool(nW); } catch (e) { pool = null; } }
+    const ta = performance.now(); let doneN = 0; const TOT = jobs.length;
+    const hitTxt = hit ? ` · 분석 기록에서 ${hit}장 바로 불러옴` : '';
     const tick = () => { doneN++; if (doneN % 4 && doneN !== TOT) return;
       const el = (performance.now() - ta) / 1000, eta = el / doneN * (TOT - doneN);
-      prog(0.06 + 0.92 * doneN / TOT, `${doneN <= NO ? `기존 사진 학습 ${doneN} / ${NO}장` : `사진 분석 ${doneN - NO} / ${N}장`} · 남은 시간 약 ${fmtDur(eta)} (지금까지 ${fmtDur((performance.now() - t0) / 1000)}${pool ? ` · 동시 ${pool.size}개` : ''})`); };
-    const setOld = (o, r) => { if (!r || r.err) { o.bad = true; D.cells[o.cell].locked = true; return; }
-      o.w = r.w; o.h = r.h; o.aspect = r.aspect; o.emb = r.emb; o.thumb = URL.createObjectURL(r.thumb); o.full = r.full || o._blob; o._blob = null; };
-    const addNew = (i, r) => { if (!r || r.err) { failed++; return; } const f = files[i];
-      const p = { id: 'n' + i, file: f, folder: folderOf(f), name: f.name, t: shotTime(f), w: r.w, h: r.h, aspect: r.aspect, info: r.info, emb: r.emb, thumb: typeof r.thumb === 'string' ? r.thumb : URL.createObjectURL(r.thumb) };
-      S.photos.push(p); S.P[p.id] = p; };
-    if (pool) {
-      const jobs = [];
-      for (const o of D.olds) { const f = o.target && D.zip.file('word/' + o.target.replace(/^\/?word\//, ''));
-        o._blob = f ? await f.async('blob') : null; jobs.push(o._blob ? { kind: 'old', blob: o._blob, rot: o.rot, flipH: o.flipH, flipV: o.flipV } : { kind: 'none' }); }
-      for (const f of files) jobs.push({ kind: 'photo', file: f });
-      const res = await pool.run(jobs, () => tick());
-      pool.close();
-      D.olds.forEach((o, i) => setOld(o, jobs[i].kind === 'none' ? null : res[i]));
-      files.forEach((f, i) => addNew(i, res[NO + i]));
-    } else {
-      // 일꾼을 못 쓰는 브라우저: 예전 방식(한 줄로 차례대로)
-      await analyzeOlds(D, () => tick());
-      for (let i = 0; i < N; i++) { try { addNew(i, await finishPhoto(await preparePhoto(files[i]))); } catch (e) { failed++; } tick(); }
+      prog(0.06 + 0.92 * doneN / Math.max(1, TOT), `새로 분석 ${doneN} / ${TOT}장 · 남은 시간 약 ${fmtDur(eta)} (지금까지 ${fmtDur((performance.now() - t0) / 1000)}${pool ? ` · 동시 ${pool.size}개` : ''}${hitTxt})`); };
+    let res;
+    if (pool) { res = await pool.run(jobs, () => tick()); pool.close(); }
+    else {   // 사진이 적거나 일꾼을 못 쓰는 브라우저: 화면 쪽에서 차례대로
+      res = [];
+      for (const j of jobs) {
+        try { const p = j.kind === 'photo' ? await preparePhoto(j.file) : await oldPrep(j.blob, j.rot, j.flipH, j.flipV);
+          const emb = (await embedMany([p.cv]))[0]; const thumb = await p.cv.convertToBlob({ type: 'image/jpeg', quality: 0.78 });
+          res.push({ emb, thumb, w: p.w, h: p.h, aspect: p.aspect, info: p.info || null, full: p.full || null });
+        } catch (e) { res.push({ err: String(e) }); }
+        tick();
+      }
     }
+    // ③ 결과 합치기 + 새로 분석한 것은 분석 기록에 저장
+    const rOld = new Array(NO), rNew = new Array(N), save = [], now = Date.now();
+    D.olds.forEach((o, i) => { if (okeys[i] && cached.has(okeys[i])) rOld[i] = cached.get(okeys[i]); });
+    files.forEach((f, i) => { if (cached.has(pkeys[i])) rNew[i] = cached.get(pkeys[i]); });
+    jobAt.forEach(([t, i], j) => { const r = res[j]; if (t === 'o') rOld[i] = r; else rNew[i] = r;
+      if (r && !r.err) save.push({ k: t === 'o' ? okeys[i] : pkeys[i], t: now, emb: r.emb, thumb: r.thumb, w: r.w, h: r.h, aspect: r.aspect, info: r.info || null, full: r.full || null }); });
+    D.olds.forEach((o, i) => { const r = rOld[i]; if (!r || r.err) { o.bad = true; D.cells[o.cell].locked = true; return; }
+      o.w = r.w; o.h = r.h; o.aspect = r.aspect; o.emb = r.emb; o.thumb = URL.createObjectURL(r.thumb); o.full = r.full || o._blob; o._blob = null; });
+    files.forEach((f, i) => { const r = rNew[i]; if (!r || r.err) { failed++; return; }
+      const p = { id: 'n' + i, file: f, folder: folderOf(f), name: f.name, t: shotTime(f), w: r.w, h: r.h, aspect: r.aspect, info: r.info, emb: r.emb, thumb: URL.createObjectURL(r.thumb) };
+      S.photos.push(p); S.P[p.id] = p; });
+    ST.putMany('ana', save).then(() => renderRecords());
+    S.hit = hit;
     S.photos.sort((a, b) => +a.id.slice(1) - +b.id.slice(1));
     S.O = {}; for (const o of D.olds) S.O[o.id] = o;
     if (failed) toast(`읽지 못한 사진 ${failed}장은 제외했습니다`);
@@ -492,7 +539,8 @@ $('start').onclick = async () => {
     S.map = {}; for (const f of folders) S.map[f] = S.auto[f].key;
     S.cellItems = D.cells.map(c => c.olds.slice()); S.nextId = N; S._running = false;
     S.secs = ((performance.now() - t0) / 1000).toFixed(0);
-    prog(1, `완료 · ${S.photos.length}장 분석 (${S.secs}초)`);
+    prog(1, `완료 · ${S.photos.length}장 분석 (${S.secs}초)${S.hit ? ` · 분석 기록에서 ${S.hit}장 바로 불러옴` : ''}`);
+    if (S.resume && await resumeAfterStart()) return;
     renderMap(); show('s2');
   } catch (e) {
     console.error(e); S._running = false; $('pinfo').innerHTML = '<span class="err">' + esc(e.message || e) + '</span>'; $('start').disabled = false;
@@ -539,10 +587,20 @@ $('mapNext').onclick = () => {
 $('toMap').onclick = () => { renderMap(); show('s2'); };
 
 // ---------------------------------------------------------------- 자동 배치
+// 설비 판별용 정답 모음: 이 워드의 기존 사진 + 기본 참고 사진 + 내가 전에 고친 배치(학습)
 function refsFor() {
+  if (S._refList && S._refDoc === S.D) return S._refList;
   const refs = [];
   for (const o of S.D.olds) if (o.emb) refs.push({ label: S.D.cells[o.cell].fn, emb: o.emb });
-  return refs.concat(S.extra);
+  S._refList = refs.concat(S.extra, S.learned || []); S._refDoc = S.D; S._refVer = (S._refVer || 0) + 1;
+  return S._refList;
+}
+// 사진 1장 × 정답 전체를 한 번만 비교해 설비별 최고 점수를 기억 (빠르게)
+function labelMax(p, refs) {
+  if (p._lm && p._lmv === S._refVer) return p._lm;
+  const m = new Map();
+  for (const r of refs) { const v = dot(p.emb, r.emb); if (v > (m.get(r.label) || 0)) m.set(r.label, v); }
+  p._lm = m; p._lmv = S._refVer; return m;
 }
 function placedSet() { const s = new Map(); S.cellItems.forEach((arr, ci) => arr.forEach(k => s.set(k, ci))); return s; }
 function autoAssign(bkey) {
@@ -559,7 +617,7 @@ function autoAssign(bkey) {
   const cand = pool.filter(p => !p.dup);
   if (!targets.length || !cand.length) return;
   const refs = refsFor();
-  const score = cand.map(p => targets.map(ci => { let m = 0; const fn = D.cells[ci].fn; for (const r of refs) if (r.label === fn) { const s = dot(p.emb, r.emb); if (s > m) m = s; } return m; }));
+  const score = cand.map(p => { const m = labelMax(p, refs); return targets.map(ci => m.get(D.cells[ci].fn) || 0); });
   const assign = targets.map(() => []); const used = new Set();
   const pairs = []; score.forEach((row, a) => row.forEach((s, k) => pairs.push([s, a, k]))); pairs.sort((x, y) => y[0] - x[0]);
   const got = new Set();
@@ -1223,7 +1281,7 @@ $('build').onclick = async () => {
       <div class="kpi"><div class="v">${secs}초</div><div class="k">워드 만드는 데 걸린 시간</div></div>
       <div class="kpi"><div class="v" style="color:${empty ? 'var(--red2)' : ''}">${empty}칸</div><div class="k">사진 없는 빈 칸 (전체 ${D.cells.length}칸)</div></div>`;
     S.lastBuild = { ...res, secs };
-    show('s4');
+    S._justBacked = false; show('s4'); saveBackupAndLearn(res);
   } catch (e) {
     console.error(e); toast('워드 만들기 실패: ' + (e.message || e));
     $('verify').innerHTML = `<div class="vbad">✖ ${esc(e.message || e)}</div>`;
@@ -1246,6 +1304,181 @@ function doReset() {
   prog(0, ''); upd(); show('s1');
 };
 
+// ---------------------------------------------------------------- 내 작업 기록 (백업 · 분석 기록 · 학습) — 이 PC 브라우저 안에만
+const BC = (() => { try { return new BroadcastChannel('sitelog-records'); } catch (e) { return null; } })();
+if (BC) BC.onmessage = () => renderRecords();          // 다른 창에서 바뀌어도 바로 보이게
+const recChanged = () => { renderRecords(); try { BC && BC.postMessage(1); } catch (e) {} };
+const fmtD = t => { const d = new Date(t), w = '일월화수목금토'[d.getDay()]; return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} (${w}) ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const fmtMB = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1e3)) + 'KB';
+const rcAct = (a, id, label, cls, ex) => `<div class="rcAct"><button class="pill ${cls}" data-rc="${a}" data-id="${id}">${label}</button><span class="ex">${ex}</span></div>`;
+function bkRow(b, first, compact) {
+  const sameDoc = S.D && S.docFile && S.docFile.name === b.docName && S.docFile.size === b.docSize;
+  const resumeEx = sameDoc ? '지금 열려 있는 워드와 같은 파일이에요. 누르면 바로 이때 배치로 <b>3단계(칸별 사진 확인)</b>에서 이어서 고쳐요. (↶ 되돌리기 가능)'
+    : '이때 배치 그대로 <b>3단계(칸별 사진 확인)</b>에서 이어서 고쳐요. 누른 뒤 <b>같은 워드 파일과 사진 폴더</b>를 골라 주세요 (같은 파일인지 자동 확인).';
+  return `<div class="rcBk ${first ? 'new' : ''}"><div class="ic">${b.hasWord ? '📄' : '🗂'}</div>
+    <div><div class="nm">${esc(b.docName)}</div><div class="dt">${fmtD(b.t)}${first ? ' · 가장 최근' : ''}${b.kind === 'file' ? ' · 작업 기록 파일에서 불러옴' : ''}</div></div>
+    <div><span class="rcTag rcG">사진 ${b.nPhotos}장</span>${b.nEmpty ? `<span class="rcTag rcR">빈 칸 ${b.nEmpty}개</span>` : '<span class="rcTag rcG">빈 칸 없음</span>'}${b.hasWord ? `<span class="rcTag rcB">완성 워드 ${fmtMB(b.wordSize)}</span>` : '<span class="rcTag rcA">완성 워드 없음</span>'}</div>
+    <div class="rcActs">
+      ${rcAct('resume', b.id, '▶ 이어서 하기', 't', resumeEx)}
+      ${b.hasWord ? rcAct('word', b.id, '⬇ 완성 워드 받기', 'o', '이때 만든 워드 파일을 다시 내려받아요.') : (compact ? '' : `<div class="rcAct"><span></span><span class="ex">완성 워드는 보관 개수가 넘어 지워졌어요. 작업 기록은 남아 있어 이어서 할 수 있어요.</span></div>`)}
+      ${rcAct('json', b.id, '⬇ 작업 기록 받기', 'o', `칸 배치만 담은 작은 파일(약 ${fmtMB(b.jsonSize || 20000)}). 내 폴더에 두면 브라우저 기록이 지워져도 「작업 기록 파일 불러오기」로 되살릴 수 있어요.`)}
+      ${rcAct('del', b.id, '🗑 삭제', 'o rcDel', '이 백업 1개만 지워요. (한 번 더 물어봐요)')}
+    </div></div>`;
+}
+async function renderRecords() {
+  const el = $('recCard'), el4 = $('recS4'); if (!el) return;
+  let list = [], nAna = 0, nLearn = 0, set = { auto30: false, keepWords: 3 }, use = 0, ok = true;
+  try { ok = await ST.available(); if (ok) [list, nAna, nLearn, set, use] = await Promise.all([ST.listBackups(), ST.count('ana'), ST.count('learn'), ST.getSettings(), ST.usage()]); } catch (e) { ok = false; }
+  S._bk = list;
+  if (!ok) { el.innerHTML = `<div class="rhd"><div class="lab">My records · 내 작업 기록</div><h2>백업 · 분석 기록</h2></div><div class="rbd"><div class="rcEmpty">이 브라우저에서는 기록을 저장할 수 없어요 (시크릿 창이거나 저장이 막혀 있어요). 작업은 그대로 할 수 있어요.</div></div>`; if (el4) el4.innerHTML = ''; return; }
+  const rows = list.length ? list.map((b, i) => bkRow(b, i === 0)).join('') : '<div class="rcEmpty">아직 백업이 없어요. <b>워드 만들기</b>를 하면 자동으로 여기에 생겨요.</div>';
+  el.innerHTML = `<div class="rhd"><div class="lab">My records · 내 작업 기록</div><h2>백업 · 분석 기록</h2><div class="s">이 PC 브라우저 안에만 저장됩니다 — 서버나 인터넷으로 보내지 않아요</div></div>
+  <div class="rbd">
+    <div class="rcH">💾 백업 목록 <span class="rcTag rcB">${list.length}개 · 워드 만들기 할 때마다 자동 저장</span><span style="flex:1"></span>
+      <button class="pill o sm" id="rcImport">📂 작업 기록 파일 불러오기</button></div>
+    <div class="muted" style="font-size:12.5px;margin:-4px 0 10px">「⬇ 작업 기록 받기」로 내 폴더에 보관해 둔 파일(.json)을 다시 목록에 넣어요. 다른 컴퓨터에서 이어서 할 때도 이 파일을 쓰면 돼요.</div>
+    ${rows}
+    <div class="rcBox" style="margin-top:4px"><div class="rcH">▶ 「이어서 하기」를 누르면</div>
+      <div class="rcFlow"><div>① 「같은 워드와 사진 폴더를 골라 주세요」 안내가 위에 떠요</div><div class="ar">→</div><div>② 고른 워드가 백업 때와 <b>같은지 자동 확인</b> (다르면 알려 줌)</div><div class="ar">→</div><div>③ 분석 기록이 있어 <b>빠르게</b> 준비</div><div class="ar">→</div><div>④ 백업 때 배치 그대로 <b>3단계 화면</b>에서 계속 고치기</div></div></div>
+    <div class="rcRow">
+      <div class="rcBox" style="flex:1.35"><div class="rcH">🧠 분석 기록 · 학습 <span class="rcTag rcG">사진 ${nAna.toLocaleString()}장 기억</span><span class="rcTag rcG">정답 학습 ${nLearn.toLocaleString()}장</span></div>
+        <table class="rcCmp"><tr><th style="width:22%"></th><th>분석 기록 · 학습</th><th>백업</th></tr>
+          <tr><td><b>하는 일</b></td><td>전에 본 사진은 다시 분석하지 않아 <b>빨라져요</b>. 워드 만들 때의 최종 배치를 「이 사진 = 이 설비」 정답으로 배워 다음 자동 배치가 <b>더 정확해져요</b>.</td><td>작업한 내용을 <b>잃지 않게</b> 남겨요. 다시 받기 · 이어서 하기</td></tr>
+          <tr><td><b>저장 내용</b></td><td>사진마다 AI 숫자 + 작은 미리보기 사진 · 정답(설비 이름)</td><td>칸 배치 · 설정(작업 기록) · 완성 워드</td></tr>
+          <tr><td><b>지워지면</b></td><td>다음에 조금 느려질 뿐 작업은 그대로</td><td>그 작업을 다시 해야 해요</td></tr>
+          <tr><td><b>보이는 곳</b></td><td>자동으로 쓰여요 (목록 없음)</td><td>위 백업 목록</td></tr></table></div>
+      <div class="rcBox" style="flex:1"><div class="rcH">⚙ 기록 관리</div>
+        <div class="rcSet">
+          <span>30일 지나면 자동 삭제</span><button class="rcTgl ${set.auto30 ? 'on' : ''}" id="rcAuto" title="켜기/끄기"></button>
+          <span class="ex">지금 <b>${set.auto30 ? '켜짐' : '꺼짐'}</b> — ${set.auto30 ? '30일 지난 백업·분석 기록·학습이 사이트를 열 때 저절로 지워져요.' : '기본은 꺼짐이라 직접 지울 때만 지워져요. 켜면 30일 지난 기록이 저절로 지워져요.'}</span>
+          <span>완성 워드 보관 개수</span><select id="rcKeep" style="border:1.5px solid #c8d3df;border-radius:8px;padding:5px 8px">${[0, 1, 2, 3, 5, 10].map(n => `<option value="${n}" ${n === set.keepWords ? 'selected' : ''}>${n ? '최근 ' + n + '개' : '보관 안 함'}</option>`).join('')}</select>
+          <span class="ex">완성 워드는 1개에 수십 MB라 개수를 정해요. 넘으면 오래된 것부터 완성 워드만 지워지고 작업 기록은 남아요.</span>
+          <span>사용 중인 저장 공간</span><b>약 ${fmtMB(use)}</b>
+          <span class="ex">이 PC 브라우저 안에서 이 사이트가 쓰는 크기예요.</span>
+        </div>
+        <button class="pill o" id="rcClear" style="width:100%;justify-content:center;color:var(--red2);border-color:#f2b8b8;margin-top:4px">🗑 기록 모두 지우기…</button>
+        <div class="muted" style="font-size:12px;margin-top:6px">백업·분석 기록·학습을 모두 지워요. 되돌릴 수 없어 한 번 더 물어봐요.</div></div>
+    </div>
+  </div>`;
+  if (el4) el4.innerHTML = list.length ? `<div class="rcH">💾 백업 목록 <span class="rcTag rcB">${list.length}개</span><span class="muted" style="font-weight:500;font-size:12.5px">처음 화면에서도 같은 목록이 보여요</span></div>
+    ${S._justBacked ? `<div class="rcOk">💾 <b>방금 만든 워드를 백업했어요.</b> 나중에 고칠 게 생기면 처음 화면이나 아래 목록에서 「▶ 이어서 하기」를 누르세요.</div>` : ''}
+    ${list.map((b, i) => bkRow(b, i === 0, true)).join('')}` : '';
+  for (const root of [el, el4]) if (root) root.querySelectorAll('[data-rc]').forEach(bt => bt.onclick = () => recAction(bt.dataset.rc, bt.dataset.id));
+  const imp = $('rcImport'); if (imp) imp.onclick = () => $('rcFile').click();
+  const au = $('rcAuto'); if (au) au.onclick = async () => {
+    const on = !set.auto30;
+    if (on && !await askConfirm('30일 자동 삭제를 켤까요?', '사이트를 열 때마다 <b>30일 지난</b> 백업·분석 기록·학습이 저절로 지워져요.<br>지워진 기록은 되돌릴 수 없어요.', '예, 켜기')) return;
+    await ST.setSettings({ ...set, auto30: on }); if (on) { const n = await ST.autoClean(); if (n) toast(`30일 지난 기록 ${n}개를 지웠어요`); }
+    toast(on ? '30일 자동 삭제를 켰어요' : '30일 자동 삭제를 껐어요 — 직접 지울 때만 지워져요'); recChanged(); };
+  const kp = $('rcKeep'); if (kp) kp.onchange = async () => {
+    const n = +kp.value, withWord = list.filter(b => b.hasWord).length;
+    if (withWord > n && !await askConfirm(`완성 워드를 ${n ? '최근 ' + n + '개만' : '보관하지 않게'} 할까요?`, `지금 완성 워드가 ${withWord}개 있어요. 넘는 <b>${withWord - n}개</b>는 완성 워드만 지워지고 작업 기록은 남아요.`, '예, 바꾸기')) { kp.value = String(set.keepWords); return; }
+    await ST.setSettings({ ...set, keepWords: n });
+    const all = await ST.getAll('backups'); all.sort((a, b) => b.t - a.t);
+    await ST.putMany('backups', all.filter(b => b.word).slice(n).map(b => ({ ...b, word: null })));
+    toast('완성 워드 보관 개수를 바꿨어요'); recChanged(); };
+  const cl = $('rcClear'); if (cl) cl.onclick = async () => {
+    if (!await askConfirm('기록을 모두 지울까요?', `백업 ${list.length}개, 분석 기록 ${nAna}장, 학습 ${nLearn}장을 <b>모두</b> 지워요.<br><b style="color:var(--red2)">되돌릴 수 없어요.</b> 필요한 백업은 먼저 「⬇ 작업 기록 받기」로 내 폴더에 받아 두세요.`, '예, 모두 지우기')) return;
+    await ST.clearAll(); S.learned = []; S._refList = null; toast('기록을 모두 지웠어요'); recChanged(); };
+}
+async function recAction(a, id) {
+  const b = await ST.getBackup(id); if (!b) { toast('이 백업을 찾을 수 없어요'); recChanged(); return; }
+  const stamp = new Date(b.t), st = `${stamp.getFullYear()}${String(stamp.getMonth() + 1).padStart(2, '0')}${String(stamp.getDate()).padStart(2, '0')}_${String(stamp.getHours()).padStart(2, '0')}${String(stamp.getMinutes()).padStart(2, '0')}`;
+  const base = b.docName.replace(/\.docx$/i, '');
+  const save = (blob, name) => { const u = URL.createObjectURL(blob), x = document.createElement('a'); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+  if (a === 'word') { if (!b.word) { toast('완성 워드가 없어요'); return; } save(b.word, b.wordName || `${base}_완성_${st}.docx`); toast('완성 워드를 내려받아요'); }
+  else if (a === 'json') { const { word, ...rec } = b; save(new Blob([JSON.stringify({ sitelogBackup: 1, ...rec })], { type: 'application/json' }), `작업기록_${base}_${st}.json`); toast('작업 기록 파일을 내려받아요 — 내 폴더에 보관해 두세요'); }
+  else if (a === 'del') { if (!await askConfirm('이 백업을 지울까요?', `<b>${esc(b.docName)}</b> · ${fmtD(b.t)}<br>작업 기록${b.word ? '과 완성 워드' : ''}가 지워지고 되돌릴 수 없어요.`, '예, 지우기')) return; await ST.del('backups', id); toast('백업을 지웠어요'); recChanged(); }
+  else if (a === 'resume') startResume(b);
+}
+// 작업 기록 파일(.json) 불러오기
+const rcFile = document.createElement('input'); rcFile.type = 'file'; rcFile.accept = '.json,application/json'; rcFile.id = 'rcFile'; rcFile.className = 'hidden'; document.body.appendChild(rcFile);
+rcFile.onchange = async () => {
+  const f = rcFile.files[0]; rcFile.value = ''; if (!f) return;
+  try { const j = JSON.parse(await f.text()); if (!j.sitelogBackup || !Array.isArray(j.cells) || !j.docName) throw 0;
+    const { sitelogBackup, ...rec } = j; await ST.putBackup({ ...rec, id: 'b' + Date.now(), kind: 'file', word: null, wordSize: 0 });
+    toast('작업 기록을 목록에 넣었어요 — 「▶ 이어서 하기」를 누르세요'); recChanged();
+  } catch (e) { toast('작업 기록 파일이 아니에요 (이 사이트에서 받은 .json 파일을 골라 주세요)'); }
+};
+
+// 워드 만들기 때: 백업 + 학습
+async function saveBackupAndLearn(res) {
+  const D = S.D, now = Date.now();
+  try {
+    let empty = 0; S.cellItems.forEach(a => { if (!a.length) empty++; });
+    const cells = S.cellItems.map(arr => arr.map(k => k[0] === 'n' ? 'p:' + ST.photoRef(S.P[k].file) : 'o:' + k));
+    const rec = { id: 'b' + now, t: now, kind: 'auto', docName: S.docFile.name, docSize: S.docFile.size, nCells: D.cells.length, nPhotos: res.placed, nEmpty: empty,
+      cap: S.cap, mode: S.mode, policy: S.policy, map: { ...S.map }, touched: [...S.touched], cells, word: res.blob, wordName: res.name, wordSize: res.blob.size };
+    rec.jsonSize = JSON.stringify({ ...rec, word: null }).length;
+    await ST.putBackup(rec); S._justBacked = true;
+    // 학습: 칸에 들어간 사진 = 그 칸의 설비 (내가 고친 배치가 정답)
+    const rows = [];
+    S.cellItems.forEach((arr, ci) => { const fn = D.cells[ci].fn; for (const k of arr) { const it = item(k); if (!it || !it.emb) continue;
+      rows.push({ k: k[0] === 'n' ? ST.photoKey(it.file) : ST.oldKey(S.docFile, it.target), fn, emb: it.emb, t: now }); } });
+    await ST.putMany('learn', rows); await ST.trimLearn();
+    S.learnedNow = rows.length;
+  } catch (e) { console.warn('백업 저장 실패', e); toast('백업을 저장하지 못했어요 (워드는 정상) — 저장 공간이 부족할 수 있어요'); }
+  recChanged();
+}
+
+// 이어서 하기
+function startResume(b) {
+  if (S.D && S.docFile && S.docFile.name === b.docName && S.docFile.size === b.docSize && S.photos.length) {
+    askConfirm('이 백업으로 이어서 할까요?', `<b>${esc(b.docName)}</b> · ${fmtD(b.t)}<br>지금 화면의 배치가 백업 때 배치로 바뀌어요. 잘못 눌렀으면 ↶ 되돌리기로 돌아올 수 있어요.`, '예, 이어서 하기')
+      .then(ok => { if (ok) applyBackup(b, true); });
+    return;
+  }
+  const go = () => {
+    if (S.D) doReset();
+    S.resume = { id: b.id, docName: b.docName, docSize: b.docSize, t: b.t };
+    renderResumeBar(); show('s1'); $('resumeBar').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  if (S.D) askConfirm('이 백업으로 이어서 할까요?', '지금 하던 작업이 지워지고 처음 화면으로 가요. (지금 작업을 남기려면 먼저 워드 만들기를 하세요)', '예, 이어서 하기').then(ok => ok && go());
+  else go();
+}
+function renderResumeBar() {
+  const el = $('resumeBar'); if (!el) return;
+  if (!S.resume) { el.classList.add('hidden'); el.innerHTML = ''; $('start').innerHTML = '자동 배치 시작 <span class="ar">→</span>'; return; }
+  const r = S.resume;
+  el.innerHTML = `<span style="font-size:22px">▶</span><div style="flex:1"><b>이어서 하기:</b> ${esc(r.docName)} · ${fmtD(r.t)} 백업<br><span class="muted" style="font-size:12.5px">백업 때와 <b>같은 워드 파일</b>과 <b>사진 폴더</b>를 고른 뒤 「이어서 시작」을 누르세요. 끝나면 바로 백업 때 배치로 3단계 화면이 열려요.</span></div><button class="pill o sm" id="resumeCancel">이어서 하기 취소</button>`;
+  $('resumeCancel').onclick = () => { S.resume = null; renderResumeBar(); toast('이어서 하기를 취소했어요 — 보통 자동 배치로 진행돼요'); };
+  el.classList.remove('hidden'); $('start').innerHTML = '이어서 시작 <span class="ar">→</span>';
+}
+async function resumeAfterStart() {
+  const r = S.resume; S.resume = null; renderResumeBar();
+  const b = await ST.getBackup(r.id); if (!b) { toast('백업을 찾을 수 없어 보통 자동 배치로 진행해요'); return false; }
+  if (b.nCells !== S.D.cells.length) { await askConfirm('다른 워드 파일이에요', `고른 워드의 현황사진 칸 수(${S.D.cells.length}칸)가 백업(${b.nCells}칸)과 달라서 이어서 할 수 없어요.<br>보통 자동 배치로 진행할게요.`, '확인', '닫기'); return false; }
+  if ((S.docFile.name !== b.docName || S.docFile.size !== b.docSize) && !await askConfirm('워드 파일이 백업 때와 조금 달라요', `백업: <b>${esc(b.docName)}</b> (${fmtMB(b.docSize)})<br>지금: <b>${esc(S.docFile.name)}</b> (${fmtMB(S.docFile.size)})<br>칸 수는 같아요. 그래도 백업 배치로 이어서 할까요?`, '예, 이어서 하기', '아니오, 새로 배치')) return false;
+  applyBackup(b, false); return true;
+}
+function applyBackup(b, undoable) {
+  const D = S.D;
+  if (b.nCells !== D.cells.length) { toast('칸 수가 달라 이 백업을 적용할 수 없어요'); return false; }
+  if (undoable) remember('백업으로 이어서 하기');
+  const byRef = new Map(S.photos.map(p => [ST.photoRef(p.file), p.id]));
+  const byName = new Map(S.photos.map(p => [p.name + '|' + p.file.size, p.id]));
+  let miss = 0; const used = new Set();
+  S.cellItems = b.cells.map(arr => arr.map(x => {
+    if (x.startsWith('o:')) { const id = x.slice(2); if (S.O[id] && !S.O[id].bad && !used.has(id)) { used.add(id); return id; } miss++; return null; }
+    const r = x.slice(2); let id = byRef.get(r);
+    if (!id) { const i = r.lastIndexOf('|'); id = byName.get(r.slice(0, i).split('/').pop() + '|' + r.slice(i + 1)); }
+    if (!id || used.has(id)) { miss++; return null; } used.add(id); return id;
+  }).filter(Boolean));
+  D.cells.forEach((c, ci) => { if (c.locked) S.cellItems[ci] = c.olds.slice(); });
+  for (const f of Object.keys(b.map || {})) if (f in S.map) S.map[f] = b.map[f];
+  S.touched = new Set(D.buildings.map(x => x.key));     // 백업 배치를 그대로 지키기 (자동 배치가 덮어쓰지 않게)
+  S.cap = b.cap || S.cap; S.mode = b.mode || S.mode; S.policy = b.policy || S.policy;
+  $('cap').value = String(S.cap); $('mode').value = S.mode; $('policy').value = S.policy;
+  mapSnapshot = { ...S.map };
+  S.curB = (D.buildings.find(x => x.cells.some(ci => S.cellItems[ci].some(k => k[0] === 'n'))) || D.buildings[0]).key;
+  for (const [k] of W.cache) W.cache.delete(k);
+  show('s3'); renderAll();
+  toast(miss ? `백업 배치로 이어서 해요 — 백업에 있던 사진 ${miss}장은 이번에 고른 사진에서 찾지 못해 빠졌어요` : '백업 배치 그대로 이어서 해요');
+  return true;
+}
+(async () => { try { const n = await ST.autoClean(); if (n) toast(`30일 지난 기록 ${n}개를 지웠어요`); } catch (e) {} renderRecords(); })();
+window.addEventListener('focus', () => renderRecords());
+
 // ---------------------------------------------------------------- 사용법 (화면마다 그림 + 쉬운 설명)
 const B_ = (t, o) => `<span class="btnlike${o ? ' o' : ''}">${t}</span>`;
 const K = (...ks) => ks.map(k => `<span class="kbd">${k}</span>`).join('+');
@@ -1255,7 +1488,18 @@ const GUIDE = {
       `${B_('파일 선택')}을 눌러 <b>워드 파일</b>을 골라요.`,
       `${B_('폴더 선택')}을 눌러 <b>사진 폴더</b>를 통째로 골라요. (예: 서산성능점검 폴더)<br><span class="muted">“업로드할까요?” 창이 뜨면 [업로드]를 눌러요. 사진은 내 컴퓨터 밖으로 나가지 않아요.</span>`,
       `${B_('자동 배치 시작 →')}을 눌러요.`,
-      ['tip', '워드와 사진을 고르면 버튼 아래에 <b>⏱ 예상 소요 시간</b>이 나와요. 시작하면 막대 옆에 <b>남은 시간</b>이 계속 바뀌어 보여요.'] ] } ] },
+      ['tip', '워드와 사진을 고르면 버튼 아래에 <b>⏱ 예상 소요 시간</b>이 나와요. 시작하면 막대 옆에 <b>남은 시간</b>이 계속 바뀌어 보여요.'] ] },
+    { t: '내 작업 기록 (백업 · 이어서 하기)', img: 'g1_records', items: [
+      '처음 화면 아래 <b>「내 작업 기록」</b>에 <b>워드 만들기 할 때마다 백업이 자동으로</b> 생겨요. (이 PC 브라우저 안에만 저장, 인터넷으로 안 나감)',
+      `${B_('▶ 이어서 하기')}: 그때 배치 그대로 3단계에서 계속 고쳐요. 누른 뒤 위에 뜨는 안내대로 <b>같은 워드와 사진 폴더</b>를 고르고 ${B_('이어서 시작 →')}을 눌러요.`,
+      `${B_('⬇ 완성 워드 받기', 1)}: 그때 만든 워드를 다시 받아요. ${B_('⬇ 작업 기록 받기', 1)}: 칸 배치만 담은 작은 파일(.json)을 내 폴더에 보관해요.`,
+      `브라우저 기록이 지워졌거나 다른 컴퓨터에서 할 때는 ${B_('📂 작업 기록 파일 불러오기', 1)}로 그 파일을 넣으면 다시 이어서 할 수 있어요.`,
+      ['tip', '<b>분석 기록</b>은 전에 본 사진을 다시 분석하지 않아 빨라지게 하는 기록이고, <b>학습</b>은 내가 고친 배치를 정답으로 배워 다음 자동 배치를 더 정확하게 해요. 백업과는 따로예요.'] ] },
+    { t: '기록 관리 (지우기 · 보관 개수)', img: 'g1_manage', items: [
+      '기본은 <b>직접 지울 때만</b> 지워져요. 백업마다 있는 🗑 삭제로 하나씩 지워요.',
+      '<b>30일 지나면 자동 삭제</b>를 켜면 30일 지난 백업·분석 기록·학습이 사이트를 열 때 저절로 지워져요.',
+      '<b>완성 워드 보관 개수</b>를 넘으면 오래된 것부터 완성 워드만 지워지고 작업 기록은 남아요.',
+      `${B_('🗑 기록 모두 지우기…', 1)}는 전부 지워요. 되돌릴 수 없으니 필요한 백업은 먼저 「작업 기록 받기」로 받아 두세요.`] } ] },
   s2: { lab: 'Step 2 · 폴더와 건물 짝 맞추기', slides: [
     { t: '사진 폴더 ↔ 워드 건물 짝 맞추기', img: 'g2_map', items: [
       `<span class="tag t-ok">자동 연결</span> 줄은 <b>그대로 두면 돼요.</b>`,
@@ -1338,9 +1582,13 @@ const GUIDE = {
       '<b>초록색 글씨</b>가 보이면 검사를 통과한 거예요. (계통도·도형은 그대로, 사진 수도 정확)',
       `${B_('워드 내려받기 ↓')}를 누르면 완성 파일이 저장돼요.`,
       `고칠 게 있으면 ${B_('← 뒤로가기 (수정 가능)', 1)}를 눌러 고친 뒤 다시 워드 만들기를 눌러요.`,
-      ['tip', `다른 문서를 하려면 ${B_('새 작업', 1)}을 눌러요. (지금 작업은 지워져요)`] ] } ] },
+      ['tip', `다른 문서를 하려면 ${B_('새 작업', 1)}을 눌러요. (지금 작업은 지워져요)`] ] },
+    { t: '방금 만든 워드는 자동 백업', img: 'g4_backup', items: [
+      '워드 만들기가 끝나면 <b>「💾 방금 만든 워드를 백업했어요」</b>가 나오고 아래 백업 목록 맨 위에 바로 생겨요.',
+      `나중에 고칠 게 생기면 처음 화면이나 이 목록에서 ${B_('▶ 이어서 하기')}를 누르면 돼요.`,
+      '이번 배치는 <b>학습</b>에도 저장돼서, 같은 사진이나 비슷한 사진을 다음에 자동 배치할 때 내가 고친 대로 더 잘 맞춰요.'] } ] },
 };
-const GIMG = n => `./guide2/${n}.jpg?v=20261226c`;
+const GIMG = n => `./guide2/${n}.jpg?v=20261226d`;
 function liHtml(x, i) { const tip = Array.isArray(x); return `<li class="${tip ? 'tip' : ''}"><span class="n">${tip ? '!' : i + 1}</span><span>${tip ? x[1] : x}</span></li>`; }
 let G = { key: null, i: 0 };
 function openGuide(key, i = 0) {

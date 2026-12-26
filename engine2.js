@@ -1,5 +1,5 @@
 // 정보통신설비 성능점검 — 현황사진 자동 배치 엔진 v2 (모든 처리는 이 PC 브라우저 안에서만)
-import * as ort from './ort.wasm.bundle.min.mjs?v=20261226c';
+import * as ort from './ort.wasm.bundle.min.mjs?v=20261226d';
 
 const NS = {
   w: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
@@ -62,7 +62,7 @@ export async function initSession(wasm, model) {
 }
 export async function loadExtraRefs() {
   try {
-    const j = await (await fetch('./refs_extra.json?v=20261226c')).json();
+    const j = await (await fetch('./refs_extra.json?v=20261226d')).json();
     return j.refs.map(r => ({ label: normFac(r.label), emb: b64ToF32(r.emb), src: 'extra' }));
   } catch (e) { return []; }
 }
@@ -127,7 +127,7 @@ export async function oldPrep(blob, rot, flipH, flipV) {
 export async function makePool(n) {
   if (!MB.model || typeof Worker === 'undefined') return null;
   const mk = () => new Promise((res, rej) => {
-    const w = new Worker(new URL('./aiworker.js?v=20261226c', import.meta.url), { type: 'module' });
+    const w = new Worker(new URL('./aiworker.js?v=20261226d', import.meta.url), { type: 'module' });
     const to = setTimeout(() => { w.terminate(); rej(new Error('timeout')); }, 60000);
     w.onmessage = e => { clearTimeout(to); e.data.ready ? res(w) : (w.terminate(), rej(new Error(e.data.err || 'init'))); };
     w.onerror = e => { clearTimeout(to); w.terminate(); rej(e); };
