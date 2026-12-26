@@ -1,5 +1,5 @@
 // 사진 분석 일꾼 — 브라우저 안에서만 동작 (밖으로 보내지 않음)
-import { initSession, preparePhoto, oldPrep, embedMany } from './engine2.js?v=20261226d';
+import { initSession, preparePhoto, oldPrep, embedMany } from './engine2.js?v=20261226g';
 onmessage = async e => {
   const m = e.data;
   if (m.init) { try { await initSession(m.wasm, m.model); postMessage({ ready: 1 }); } catch (err) { postMessage({ err: String(err) }); } return; }

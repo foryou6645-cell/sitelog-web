@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정보통신설비 유지보수 관리 및 성능점검 계획 업로드 자동화</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="./jszip.min.js?v=20261226d"></script>
-<script src="./docx-preview.min.js?v=20261226d"></script>
+<script src="./jszip.min.js?v=20261226g"></script>
+<script src="./docx-preview.min.js?v=20261226g"></script>
 <script>
 // 멈추면 이유를 화면에 보여줌
 window.addEventListener('error', e => { const el = document.getElementById('libinfo'); if (el) el.innerHTML = '<span class="err">페이지 오류: ' + (e.message || e) + ' — Ctrl+F5로 새로고침해 주세요</span>'; });
@@ -96,7 +96,31 @@ td.wdrop.over{background:#e9faf6!important;box-shadow:inset 0 0 0 4px var(--mint
 td.wdrop .wempty{color:#9aa6b6;font-size:11pt;text-align:center}
 .right{display:flex;flex-direction:column;padding:0!important;min-height:0;overflow:hidden!important}
 #rboard{flex:1;min-height:0;overflow:auto;padding:14px 16px}
-#rtray{height:36%;overflow:auto;border-top:2px solid var(--line);padding:12px 16px;background:#fff}
+#rtray{height:36%;overflow:auto;padding:12px 16px;background:#fff}
+.rsearch{display:flex;align-items:center;gap:8px;border-top:2px solid var(--line);background:#f4f8fb;padding:8px 14px}
+.rsearch .ic{font-size:14px}.rsearch input{flex:1;min-width:0;border:1.5px solid #c8d3df;border-radius:99px;padding:7px 14px;font-size:13px;background:#fff}
+.rsearch input:focus{outline:none;border-color:#22c3a6;box-shadow:0 0 0 3px rgba(34,195,166,.18)}
+.rsearch button{border:0;background:#e3e9f0;border-radius:50%;width:26px;height:26px;cursor:pointer;color:#56657a}
+.rsearch #rqN{font-size:12px;font-weight:700;color:#0e7c6e;white-space:nowrap}
+.rqSec{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px;background:#fff}
+.rqSec.fav{border-color:#f5c451;background:#fff8e6}
+.rqSec .sh{font-weight:800;font-size:13.5px;margin:0 0 6px;display:flex;gap:6px;align-items:center}
+.rqG{margin:4px 0 8px}.rqG .gh{font-size:12px;font-weight:800;color:#0e7c6e;margin:2px 0 4px}
+.rqNone{color:var(--sub);font-size:13px;padding:10px 4px}
+.th .ck{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:6px;border:2px solid #9aa8b8;background:#fff;color:transparent;font-size:14px;font-weight:900;line-height:18px;text-align:center;cursor:pointer;z-index:5;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.th.selk .ck,.ck.on{background:#0e7c6e;border-color:#0e7c6e;color:#fff}
+.ck.gck,.ck.big{position:static;display:inline-block;vertical-align:middle;margin-right:6px;border:2px solid #9aa8b8;border-radius:5px;background:#fff;color:transparent;cursor:pointer;text-align:center;font-weight:900;box-shadow:none;width:20px;height:20px;line-height:16px;font-size:13px}
+.ck.gck.on,.ck.big.on{background:#0e7c6e;border-color:#0e7c6e;color:#fff}
+.rqBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:#e9faf6;border:1.5px solid #9fdccf;border-radius:12px;padding:10px 12px;margin-bottom:10px;position:sticky;top:-12px;z-index:6}
+.rqActs{display:flex;flex-wrap:wrap;gap:6px;width:100%}.rqActs .pill{padding:7px 12px}
+.rqSelN{font-weight:800;color:#0e7c6e;font-size:13px}.rqHelp{width:100%;font-size:11.5px}
+.rqLog{font-size:12.5px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rqSt{display:inline-block;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800}
+.th .rqSt{position:absolute;left:4px;bottom:22px;z-index:4}
+.rqSt.fav{background:#fff1c2;color:#8a5a00}.rqSt.put{background:#d9f3ec;color:#0e7c6e}.rqSt.find{background:#e3e9f4;color:#3b4a5e}
+.th .badge{z-index:4}
+.rqSec .th .badge{right:32px!important}
+.th .tm mark{background:#ffe58a;color:#000;border-radius:3px;padding:0 1px}
 .col{overflow:auto}
 .left{background:var(--soft);border-right:1px solid var(--line);padding:14px}
 .right{background:var(--soft);border-left:1px solid var(--line);padding:14px}
@@ -146,6 +170,12 @@ details.fold summary{cursor:pointer;font-size:13px;font-weight:700}
 .fv{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.88);color:#8a97a8;font-size:15px;line-height:24px;text-align:center;cursor:pointer;z-index:4;opacity:0;transition:.12s;user-select:none}
 .ph:hover .fv,.wph:hover .fv,.th:hover .fv,.fv.on{opacity:1}
 .fv.on{color:#f5a524;background:#fff7e0;box-shadow:0 0 0 2px #f5a524}
+.fchips2{display:flex;flex-wrap:wrap;gap:4px;padding:2px 4px}.fchips2 .mi.fc{width:auto;padding:5px 9px;font-size:12px;border:1px solid #e3e9f0;border-radius:99px}.fchips2 .mi.fc.cur{background:#fff7e0;border-color:#f5c451;color:#8a5a00}
+.ctx .newf{display:flex;gap:6px;padding:6px 4px;align-items:center}.ctx .newf input{width:auto;flex:1;min-width:0;height:32px;border:1.5px solid #c8d3df;border-radius:8px;padding:0 8px;font-size:12.5px;margin:0}.ctx .newf .mi{width:auto;flex:0 0 auto;white-space:nowrap;padding:6px 10px;font-size:12px;border:1px solid #c8d3df;border-radius:8px}
+.ftabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.ftab{border:1.5px solid #f5c451;background:#fff;color:#8a5a00;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
+.ftab.on{background:#f5a524;border-color:#f5a524;color:#fff}
+.ffl{left:0!important;right:0!important;text-align:left!important;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sn{left:30px!important}
 .th .badge{left:auto!important;right:3px}
 td.wdrop.act{box-shadow:inset 0 0 0 3px #3aa0ff}
@@ -340,7 +370,7 @@ td.wdrop.act{box-shadow:inset 0 0 0 3px #3aa0ff}
     <div class="wordcol"><div class="wbar"><b id="wTitle">워드 미리보기</b><span class="wst" id="wSt"></span><span style="flex:1"></span>
       <button class="zb" id="zOut">−</button><span id="zTxt" style="min-width:44px;text-align:center">맞춤</span><button class="zb" id="zIn">+</button><button class="zb" id="zFit">맞춤</button></div>
       <div class="wordpane" id="wpane"><div id="wview"></div></div></div>
-    <div class="col right" id="right"><div id="rboard"></div><div id="rtray"></div></div>
+    <div class="col right" id="right"><div id="rboard"></div><div class="rsearch" id="rsearch"><span class="ic">🔍</span><input id="rq" placeholder="오른쪽 사진 목록에서 찾기 (Ctrl+Shift+F) — 파일 이름 · 전선 · 전화기 · CCTV…" autocomplete="off"><button id="rqX" title="지우기 (Esc)">✕</button><span id="rqN"></span></div><div id="rtray"></div></div>
   </div>
 </main>
 
@@ -381,8 +411,8 @@ td.wdrop.act{box-shadow:inset 0 0 0 3px #3aa0ff}
 </div></div>
 
 <script type="module">
-import { loadModel, loadExtraRefs, readDoc, analyzeOlds, preparePhoto, finishPhoto, shotTime, autoMap, makePool, oldPrep, embedMany, bestGrid, layoutCell, dot, buildDocx, photoJpeg, oldJpeg, miniDocx, decodeTo } from './engine2.js?v=20261226d';
-import * as ST from './store.js?v=20261226d';
+import { loadModel, loadExtraRefs, readDoc, analyzeOlds, preparePhoto, finishPhoto, shotTime, autoMap, makePool, oldPrep, embedMany, bestGrid, layoutCell, dot, buildDocx, photoJpeg, oldJpeg, miniDocx, decodeTo } from './engine2.js?v=20261226g';
+import * as ST from './store.js?v=20261226g';
 
 const $ = id => document.getElementById(id);
 const MAXCELL = 12;
@@ -528,7 +558,7 @@ $('start').onclick = async () => {
     files.forEach((f, i) => { const r = rNew[i]; if (!r || r.err) { failed++; return; }
       const p = { id: 'n' + i, file: f, folder: folderOf(f), name: f.name, t: shotTime(f), w: r.w, h: r.h, aspect: r.aspect, info: r.info, emb: r.emb, thumb: URL.createObjectURL(r.thumb) };
       S.photos.push(p); S.P[p.id] = p; });
-    ST.putMany('ana', save).then(() => renderRecords());
+    ST.putMany('ana', save).then(() => renderRecords()); await loadFavs();
     S.hit = hit;
     S.photos.sort((a, b) => +a.id.slice(1) - +b.id.slice(1));
     S.O = {}; for (const o of D.olds) S.O[o.id] = o;
@@ -631,7 +661,7 @@ function autoAssign(bkey) {
 }
 
 // ---------------------------------------------------------------- 3. 화면 그리기
-const item = k => k[0] === 'n' ? S.P[k] : S.O[k];
+const item = k => k[0] === 'n' ? S.P[k] : k[0] === 'f' ? S.FV[k] : S.O[k];
 function bOf(key) { return S.D.buildings.find(b => b.key === key); }
 function needsBuild(ci) { const c = S.D.cells[ci]; return !c.locked && (S.cellItems[ci].length > 0 || c.olds.length > 0); }
 function isChanged(ci) { const a = S.cellItems[ci], o = S.D.cells[ci].olds; return !(a.length === o.length && a.every((k, i) => k === o[i])); }
@@ -698,8 +728,42 @@ function renderBoard() {
 }
 function thHtml(k) {
   const it = item(k); const isOld = k[0] === 'o';
+  if (!it) return '';
   const badge = isOld ? '<span class="badge">기존</span>' : (it.dup ? '<span class="badge" title="이미 워드에 있는 사진과 같아 보입니다">이미 있음?</span>' : '');
   return `<div class="th" draggable="true" data-k="${k}" title="${esc(isOld ? '기존 사진' : it.folder + '/' + it.name)}"><img src="${it.thumb || ''}" alt="">${favHtml(k)}${badge}<span class="mv" title="칸으로 넣기" style="top:auto;bottom:18px">⇄ 넣기</span>${isOld ? '' : `<span class="tm">${fmtT(it.t)}</span>`}</div>`;
+}
+// 오른쪽 사진 목록 실시간 찾기 — 한 글자만 쳐도 칸(폴더)마다 맞는 사진만, 품목별로 나눠서
+function rqTag(k) { const it = item(k); if (isFav(k)) return FBS.get(srcOf(k)).cat; const c = catOf(k); return c ? friendly(c.replace(/\s/g, '')) : '기타'; }
+function rqHit(k, q, words) {
+  const it = item(k); if (!it) return null;
+  const nm = (k[0] === 'o' ? '' : k[0] === 'f' ? (it.name || '') : ((it.folder || '') + '/' + (it.name || ''))).toLowerCase();
+  if (nm.includes(q)) return 'name';
+  const fr = isFav(k) ? FBS.get(srcOf(k)) : null;
+  const fac = fr ? '' : (catOf(k) || '').replace(/\s/g, ''), tag = rqTag(k).toLowerCase();   // 즐겨찾기는 정해 둔 폴더 이름으로만
+  if (fac.toLowerCase().includes(q) || tag.includes(q) || words.some(w => (fac && fac.includes(w)) || tag.includes(w.toLowerCase()))) return 'cat';
+  return null;
+}
+function rqThumb(k, q, why) {
+  const it = item(k), tag = rqTag(k);
+  let lab = `🏷 ${esc(tag)}`;
+  if (why === 'name' && it.name) { const n = it.name, i = n.toLowerCase().indexOf(q); lab = i >= 0 ? esc(n.slice(0, i)) + '<mark>' + esc(n.slice(i, i + q.length)) + '</mark>' + esc(n.slice(i + q.length)) : esc(n); }
+  const st = S.rqLog[k], stb = st ? `<span class="rqSt ${st}">${st === 'fav' ? '★ 즐겨찾기' : st === 'put' ? '📥 칸에 넣음' : '🔍 찾기만'}</span>` : '';
+  return thHtml(k).replace(/<span class="tm">[^<]*<\/span>/, '').replace(/<\/div>$/, `<span class="ck" title="체크">✓</span>${stb}<span class="tm ffl">${lab}</span></div>`);
+}
+function rqGroups(keys, q, words) {
+  const hits = keys.map(k => [k, rqHit(k, q, words)]).filter(x => x[1]);
+  const g = {}; for (const [k, why] of hits) { const t = rqTag(k); (g[t] = g[t] || []).push([k, why]); }
+  const tags = Object.keys(g).sort((a, b) => a === '기타' ? 1 : b === '기타' ? -1 : g[b].length - g[a].length || a.localeCompare(b, 'ko'));
+  hits.forEach(([k]) => S._rqKeys.push(k));
+  return { n: hits.length, html: tags.map(t => `<div class="rqG"><div class="gh"><span class="ck gck" data-gk="${g[t].map(x => x[0]).join(',')}" title="이 묶음 전체 체크">✓</span>🏷 ${esc(t)} · ${g[t].length}장</div><div class="tray">${g[t].map(([k, why]) => rqThumb(k, q, why)).join('')}</div></div>`).join('') };
+}
+S.rqLog = {}; S._rqKeys = [];
+function rqBarUpd() {
+  if (!$('rqBar')) return;
+  const n = S.sel.filter(k => S._rqKeys.includes(k)).length, all = S._rqKeys.length && n === S._rqKeys.length;
+  $('rqAll').classList.toggle('on', !!all); $('rqSelN').textContent = n ? `체크 ${n}장` : '체크 없음';
+  ['rqFav', 'rqPut', 'rqOnly', 'rqUn'].forEach(id => $(id).disabled = !n);
+  document.querySelectorAll('#rtray .gck').forEach(g => { const ks = g.dataset.gk.split(','); g.classList.toggle('on', ks.every(k => S.sel.includes(k))); });
 }
 function renderRight() {
   const b = bOf(S.curB); if (!b) return;
@@ -707,19 +771,62 @@ function renderRight() {
   const un = {}; const placed = placedSet();
   for (const p of S.photos) if (!S.map[p.folder] && !placed.has(p.id)) (un[p.folder] = un[p.folder] || []).push(p.id);
   const others = Object.entries(un).sort();
-  const favs = favKeys();
-  $('rtray').innerHTML = `${favs.length ? `<div class="favbox" id="favBox"><div class="h3">★ 즐겨찾기 ${favs.length}장 <span class="muted" style="font-weight:500">— 끌어서 칸에 넣을 수 있어요</span></div><div class="tray">${favs.map(thHtml).join('')}</div></div>` : ''}
+  const fg = {}; for (const r of FAVS) (fg[r.cat] = fg[r.cat] || []).push(r);
+  const fcats = Object.keys(fg).sort((a, b) => a === '기타' ? 1 : b === '기타' ? -1 : a.localeCompare(b, 'ko'));
+  if (S.favTab && !fg[S.favTab]) S.favTab = '';
+  const q = (S.rq || '').trim().toLowerCase();
+  const loadHtml = `<div class="lab" style="margin-top:16px">Load · 다른 사진 불러오기</div>
+    <div class="addrow"><button class="pill o sm" id="addDirBtn">📂 폴더에서 불러오기</button><button class="pill o sm" id="addFilesBtn">🖼 파일에서 불러오기 <span class="sc" style="opacity:.6">Ctrl+O</span></button></div>`;
+  S._rqKeys = [];
+  if (!q) S.rqLog = {};
+  if (q) {   // ---- 찾기 결과: 목록(즐겨찾기·이 건물 보관함·미지정 폴더)마다 맞는 사진만, 품목별로
+    const words = Object.keys(SYN).filter(w => w.startsWith(q) || q.startsWith(w)).flatMap(w => SYN[w]);
+    const secs = [];
+    if (FAVS.length) { const r = rqGroups(FAVS.map(favDisp), q, words); if (r.n) secs.push(['fav', `★ 즐겨찾기 보관함 · ${r.n}장`, r.html, r.n]); }
+    { const r = rqGroups(tray, q, words); if (r.n) secs.push(['', `🗂 이 건물 보관함 (${esc(bName(b.key))}) · ${r.n}장`, r.html, r.n]); }
+    for (const [f, ks] of others) { const r = rqGroups(ks.sort((a, c) => S.P[a].t - S.P[c].t), q, words); if (r.n) secs.push(['', `📁 ${esc(f)} (건물 미지정) · ${r.n} / ${ks.length}장`, r.html, r.n]); }
+    const total = secs.reduce((n, x) => n + x[3], 0);
+    const lg = Object.values(S.rqLog), lc = t => lg.filter(x => x === t).length;
+    const bar = total ? `<div class="rqBar" id="rqBar"><span class="ck big" id="rqAll" title="전체 체크">✓</span><b>전체 체크</b> <span class="muted">(${total}장)</span><span style="flex:1"></span><span id="rqSelN" class="rqSelN"></span>
+      <div class="rqActs"><button class="pill t sm" id="rqFav">★ 즐겨찾기에 넣기</button><button class="pill t sm" id="rqPut">📥 칸에 넣기 ▾</button><button class="pill o sm" id="rqOnly">🔍 찾기만</button><button class="pill o sm" id="rqUn">체크 풀기</button></div>
+      <div class="muted rqHelp">사진 오른쪽 위 ☐를 눌러 체크하세요 (Ctrl+클릭도 같음). 🏷 품목 옆 ☐는 그 묶음 전체 체크예요.</div></div>
+      ${lg.length ? `<div class="rqLog">이번 찾기: <span class="rqSt fav">★ 즐겨찾기 ${lc('fav')}장</span> <span class="rqSt put">📥 칸에 넣음 ${lc('put')}장</span> <span class="rqSt find">🔍 찾기만 ${lc('find')}장</span></div>` : ''}` : '';
+    $('rqN').textContent = total ? `${total}장 찾음` : '없음';
+    $('rtray').innerHTML = bar + (secs.length ? secs.map(([c, h, body]) => `<div class="rqSec ${c}"><div class="sh">${h}</div>${body}</div>`).join('')
+      : `<div class="rqNone">‘${esc(S.rq)}’에 맞는 사진이 이 목록에 없어요. 다른 낱말(예: 전선, 전화기, CCTV, 랙, 접지)로 찾거나, 위쪽 <b>찾기</b>(Ctrl+F)로 전체 사진에서 찾아보세요.</div>`) + loadHtml;
+  } else {
+    $('rqN').textContent = '';
+    const shown = S.favTab ? fg[S.favTab] : FAVS;
+    $('rtray').innerHTML = `${FAVS.length ? `<div class="favbox" id="favBox"><div class="h3">★ 즐겨찾기 보관함 ${FAVS.length}장 <span class="muted" style="font-weight:500">— 다른 작업에서도 써요 · 끌어서 칸에 넣기</span></div>
+      <div class="ftabs"><button class="ftab ${!S.favTab ? 'on' : ''}" data-ftab="">전체 ${FAVS.length}</button>${fcats.map(c => `<button class="ftab ${S.favTab === c ? 'on' : ''}" data-ftab="${esc(c)}">📁 ${esc(c)} ${fg[c].length}</button>`).join('')}</div>
+      <div class="tray">${shown.map(r => { const k = favDisp(r); return thHtml(k).replace('<span class="mv"', (locOf(k) >= 0 ? '<span class="badge" style="background:#0e7c6e;color:#fff">칸에 있음</span>' : '') + '<span class="mv"').replace(/<span class="tm">[^<]*<\/span>/, '') + ''; }).map((h, i) => h.replace('</div>', `<span class="tm ffl">📁 ${esc(shown[i].cat)}</span></div>`)).join('')}</div>
+      <div class="muted" style="font-size:11.5px;margin-top:6px">☆를 누르면 무슨 설비인지 보고 폴더에 자동으로 들어가요. 잘못 들어갔으면 사진에서 오른쪽 클릭 → <b>즐겨찾기 폴더</b>에서 옮겨요.</div></div>` : ''}
     <div class="lab">Tray · 보관함</div><div class="h3">이 건물 보관함 ${tray.length}장 <span class="muted" style="font-weight:500">— 칸에 안 넣은 사진 (찍은 시간 순)</span></div>
     <div class="tray" id="trayB">${tray.map(thHtml).join('') || '<div class="muted" style="padding:8px">비어 있음 — 칸에서 뺀 사진은 여기로 옵니다</div>'}</div>
-    <div class="lab" style="margin-top:16px">Load · 다른 사진 불러오기</div>
-    <div class="addrow"><button class="pill o sm" id="addDirBtn">📂 폴더에서 불러오기</button><button class="pill o sm" id="addFilesBtn">🖼 파일에서 불러오기 <span class="sc" style="opacity:.6">Ctrl+O</span></button></div>
+    ${loadHtml}
     ${others.length ? `<div class="lab" style="margin-top:6px">Unassigned</div><div class="h3">건물 미지정 사진 ${others.reduce((s, [, v]) => s + v.length, 0)}장</div>
       ${others.map(([f, ks]) => `<details class="fold"><summary>${esc(f)} · ${ks.length}장</summary><div class="tray" style="margin-top:8px">${ks.sort((a, c) => S.P[a].t - S.P[c].t).map(thHtml).join('')}</div></details>`).join('')}` : ''}`;
+  }
   wireRight();
+  document.querySelectorAll('#favBox [data-ftab]').forEach(bt => bt.onclick = () => { S.favTab = bt.dataset.ftab; renderRight(); });
+  if ($('rqBar')) {
+    $('rqAll').onclick = () => { const all = S._rqKeys.length && S._rqKeys.every(k => S.sel.includes(k)); setSel(all ? S.sel.filter(k => !S._rqKeys.includes(k)) : [...new Set(S.sel.concat(S._rqKeys))]); rqBarUpd(); };
+    document.querySelectorAll('#rtray .gck').forEach(g => g.onclick = () => { const ks = g.dataset.gk.split(','); const all = ks.every(k => S.sel.includes(k)); setSel(all ? S.sel.filter(k => !ks.includes(k)) : [...new Set(S.sel.concat(ks))]); rqBarUpd(); });
+    const chk = () => { const ks = S.sel.filter(k => S._rqKeys.includes(k)); if (!ks.length) toast('먼저 사진을 체크하세요 (사진 오른쪽 위 ☐)'); return ks; };
+    $('rqFav').onclick = async () => { const ks = chk(); if (!ks.length) return; for (const k of ks) { await toggleFav(k, true); S.rqLog[k] = 'fav'; } clearSel(); renderRight(); toast(`★ ${ks.length}장을 즐겨찾기에 넣었어요 (폴더 자동 분류)`); };
+    $('rqPut').onclick = e => { const ks = chk(); if (!ks.length) return; setSel(ks); S._rqPend = ks.slice(); const r = e.target.getBoundingClientRect(); openMenu(ks[0], r.left - 120, r.bottom + 4); };
+    $('rqOnly').onclick = () => { const ks = chk(); if (!ks.length) return; for (const k of ks) S.rqLog[k] = 'find'; clearSel(); renderRight(); toast(`🔍 ${ks.length}장에 「찾기만」 표시를 했어요 (아무것도 바꾸지 않음)`); };
+    $('rqUn').onclick = () => { clearSel(); rqBarUpd(); };
+    rqBarUpd();
+  }
   $('addDirBtn').onclick = () => { S._addTo = -1; $('addDir').click(); };
   $('addFilesBtn').onclick = () => { S._addTo = -1; $('addFiles').click(); };
-  renderFavChip();
+  renderFavChip(); paintSel();
 }
+let rqT = 0;
+$('rq').addEventListener('input', () => { clearTimeout(rqT); rqT = setTimeout(() => { S.rq = $('rq').value; $('rtray').scrollTop = 0; renderRight(); }, 60); });
+$('rq').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { $('rq').value = ''; S.rq = ''; renderRight(); $('rq').blur(); } });
+$('rqX').onclick = () => { $('rq').value = ''; S.rq = ''; renderRight(); $('rq').focus(); };
 
 // ---------------------------------------------------------------- 워드 미리보기 (건물 단위, 한 번 그리고 바뀐 칸만 바로 고침)
 const W = { cache: new Map(), order: [], zoom: 'fit', busy: null };
@@ -861,6 +968,7 @@ function moveMany(keys, ci, beforeKey) {
   if (list.length > 1) S.sel = [];
   rerenderSoft([ci, ...froms]); list.forEach(flash);
   if (list.length > 1 || froms.some(f => f !== ci) || f0 < 0) toastAct(label + (skipped ? ` (칸이 가득 차서 ${skipped}장은 못 넣음)` : ''), '되돌리기', undo);
+  if (S._rqPend) { for (const k of S._rqPend) if (locOf(k) >= 0) S.rqLog[k] = 'put'; S._rqPend = null; if (S.rq) renderRight(); }
 }
 function toTray(k) { trayMany(S.sel.length > 1 && S.sel.includes(k) ? S.sel.slice() : [k]); }
 function trayMany(keys) {
@@ -874,20 +982,60 @@ function trayMany(keys) {
   rerenderSoft(froms);
   toastAct(label, '되돌리기', undo);
 }
-// ---------------------------------------------------------------- 즐겨찾기 ☆ → ★ (이 컴퓨터에 저장)
-const favId = k => k[0] === 'n' ? `${S.P[k].folder}/${S.P[k].name}|${S.P[k].file.size}` : `old:${k}`;
-let FAV = new Set(); try { FAV = new Set(JSON.parse(localStorage.getItem('sl_fav') || '[]')); } catch (e) {}
-const isFav = k => FAV.has(favId(k));
-function favHtml(k) { const on = isFav(k); return `<span class="fv ${on ? 'on' : ''}" title="${on ? '즐겨찾기 해제' : '즐겨찾기'}">${on ? '★' : '☆'}</span>`; }
-function toggleFav(k) {
-  const id = favId(k); FAV.has(id) ? FAV.delete(id) : FAV.add(id);
-  try { localStorage.setItem('sl_fav', JSON.stringify([...FAV])); } catch (e) {}
-  const on = FAV.has(id);
-  document.querySelectorAll(`[data-k="${k}"] > .fv`).forEach(el => { el.classList.toggle('on', on); el.textContent = on ? '★' : '☆'; });
-  renderRight(); renderFavChip(); toast(on ? '★ 즐겨찾기에 넣었습니다' : '즐겨찾기에서 뺐습니다');
+// ---------------------------------------------------------------- 즐겨찾기 ☆ → ★ — 이 PC 브라우저 안 「즐겨찾기 보관함」(다른 작업에서도 사용)
+S.FV = {}; let FAVS = [], FBS = new Map();          // FAVS: 보관함 기록 · FBS: 원래 사진 열쇠 → 기록
+// 설비 이름 → 즐겨찾기 폴더 이름 (자동 분류)
+const FOLD = [['홈네트워크', '홈네트워크'], ['케이블', '전선'], ['선로', '전선'], ['전화', '전화기'], ['교환', '전화기'], ['영상', 'CCTV'], ['cctv', 'CCTV'], ['네트워크', '네트워크·랙'], ['랙', '네트워크·랙'],
+  ['배관', '배관'], ['단자', '단자함'], ['안테나', '안테나'], ['음향', '스피커·앰프'], ['방송', '스피커·앰프'], ['출입', '출입'], ['접지', '접지'], ['전원', '전원·UPS'], ['이동통신', '중계기'], ['국선', '국선·MDF'], ['인입', '국선·MDF'], ['주차', '주차']];
+function friendly(fn) { if (!fn) return '기타'; const t = fn.toLowerCase(); for (const [w, n] of FOLD) if (t.includes(w.toLowerCase())) return n; return fn.replace(/설비$/, '') || '기타'; }
+function favCat(k) {
+  const ci = locOf(k); if (ci >= 0) return friendly(S.D.cells[ci].fn);
+  const it = item(k); if (!it || !it.emb) return '기타';
+  const m = labelMax(it, refsFor()); let best = '', bs = 0; for (const [l, v] of m) if (v > bs) { bs = v; best = l; }
+  return bs > 0.35 ? friendly(best) : '기타';
 }
-function favKeys() { return S.photos.filter(p => FAV.has(favId(p.id))).map(p => p.id).concat(S.D ? S.D.olds.filter(o => FAV.has(favId(o.id))).map(o => o.id) : []); }
-function renderFavChip() { if ($('favChip')) $('favChip').textContent = `★ ${S.D ? favKeys().length : 0}`; }
+const srcOf = k => { const it = item(k); if (!it) return null; return k[0] === 'n' ? ST.photoKey(it.file) : k[0] === 'o' ? (S.docFile && it.target ? ST.oldKey(S.docFile, it.target) : null) : it.src; };
+const isFav = k => { const s = srcOf(k); return !!s && FBS.has(s); };
+function srcMap() {   // 지금 작업 사진 중 즐겨찾기와 같은 사진 찾기
+  if (S._sm && S._smN === S.photos.length && S._smD === S.D) return S._sm;
+  const m = new Map(); for (const p of S.photos) m.set(ST.photoKey(p.file), p.id);
+  if (S.D && S.docFile) for (const o of S.D.olds) if (!o.bad && o.target) m.set(ST.oldKey(S.docFile, o.target), o.id);
+  S._sm = m; S._smN = S.photos.length; S._smD = S.D; return m;
+}
+const favDisp = r => srcMap().get(r.src) || 'f' + r.id;      // 지금 작업에 같은 사진이 있으면 그 사진, 없으면 보관함 사진
+async function loadFavs() {
+  try { FAVS = await ST.getAll('fav'); } catch (e) { FAVS = []; }
+  FAVS.sort((a, b) => a.t - b.t); FBS = new Map(FAVS.map(r => [r.src, r]));
+  for (const r of FAVS) { const k = 'f' + r.id;
+    if (!S.FV[k]) S.FV[k] = { id: k, src: r.src, name: r.name, cat: r.cat, folder: '즐겨찾기 › ' + r.cat, t: r.t0 || r.t, w: r.w, h: r.h, aspect: r.aspect, emb: r.emb, thumb: URL.createObjectURL(r.thumb), full: r.full, file: r.full };
+    else { S.FV[k].cat = r.cat; S.FV[k].folder = '즐겨찾기 › ' + r.cat; } }
+}
+function favHtml(k) { const on = isFav(k); return `<span class="fv ${on ? 'on' : ''}" title="${on ? '즐겨찾기 해제' : '즐겨찾기 (다른 작업에서도 쓸 수 있게 보관)'}">${on ? '★' : '☆'}</span>`; }
+function paintFavs() { document.querySelectorAll('[data-k] > .fv').forEach(el => { const on = isFav(el.parentElement.dataset.k); el.classList.toggle('on', on); el.textContent = on ? '★' : '☆'; }); }
+async function toggleFav(k, addOnly) {
+  const s = srcOf(k); if (!s) { toast('이 사진은 즐겨찾기할 수 없어요'); return; }
+  const old = FBS.get(s);
+  if (old && addOnly) return;
+  if (old) { await ST.del('fav', old.id); toast(`즐겨찾기에서 뺐습니다 (📁 ${old.cat})`); }
+  else {
+    const it = item(k), cat = favCat(k);
+    let full = it.full;
+    if (k[0] === 'n') { const sc = Math.min(1, 1600 / Math.max(it.w, it.h)); full = await photoJpeg(it.file, it.info, it.w, it.h, Math.round(it.w * sc), Math.round(it.h * sc)); }
+    const thumb = await (await fetch(it.thumb)).blob();
+    const r = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), src: s, cat, t: Date.now(), t0: it.t || 0,
+      name: k[0] === 'n' ? it.name : k[0] === 'o' ? `기존 사진 (${S.docFile.name.replace(/\.docx$/i, '')})` : it.name, emb: it.emb, thumb, full, w: it.w, h: it.h, aspect: it.aspect };
+    await ST.putMany('fav', [r]); toast(`★ 즐겨찾기 「📁 ${cat}」 폴더에 넣었습니다`);
+  }
+  await loadFavs(); paintFavs(); if (S.D) renderRight(); renderFavChip(); try { BC && BC.postMessage('fav'); } catch (e) {}
+}
+async function moveFav(k, cat) {
+  const r = FBS.get(srcOf(k)); if (!r || !cat) return;
+  await ST.putMany('fav', [{ ...r, cat }]); await loadFavs(); if (S.D) renderRight(); toast(`「📁 ${cat}」 폴더로 옮겼습니다`);
+  try { BC && BC.postMessage('fav'); } catch (e) {}
+}
+function favKeys() { return FAVS.map(favDisp); }
+function renderFavChip() { if ($('favChip')) $('favChip').textContent = `★ ${FAVS.length}`; }
+loadFavs().then(() => { renderFavChip(); if (S.D) renderRight(); });
 $('favChip').onclick = () => { const el = $('favBox'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.animate([{ boxShadow: '0 0 0 6px #f5c451' }, { boxShadow: '0 0 0 0 #f5c451' }], { duration: 900 }); } else toast('즐겨찾기한 사진이 없습니다 — 사진 왼쪽 위 ☆를 누르세요'); };
 document.addEventListener('click', e => { const f = e.target.closest('.fv'); if (!f) return; const el = f.closest('[data-k]'); if (!el) return; e.stopPropagation(); e.preventDefault(); toggleFav(el.dataset.k); }, true);
 
@@ -899,7 +1047,7 @@ function paintSel() {
   document.querySelectorAll('.selk').forEach(el => { el.classList.remove('selk'); const b = el.querySelector(':scope > .sn'); if (b) b.remove(); });
   S.sel.forEach((k, i) => document.querySelectorAll(`#wview [data-k="${k}"], #rboard [data-k="${k}"], #rtray [data-k="${k}"]`).forEach(el => {
     el.classList.add('selk'); el.insertAdjacentHTML('beforeend', `<span class="sn">${i + 1}</span>`); }));
-  $('selN').textContent = S.sel.length; $('selbar').classList.toggle('hidden', S.sel.length < 1 || $('s3').classList.contains('hidden'));
+  $('selN').textContent = S.sel.length; try { rqBarUpd(); } catch (e) {} $('selbar').classList.toggle('hidden', S.sel.length < 1 || $('s3').classList.contains('hidden'));
 }
 function pick(e, k) { if (e.ctrlKey || e.metaKey) { toggleSel(k); return true; } setSel([k]); return false; }
 $('selClear').onclick = clearSel;
@@ -917,7 +1065,7 @@ function reorder(k, how) {
 }
 // ---------------------------------------------------------------- 되돌리기 / 다시
 const HIST = { past: [], fut: [] };
-const pname = k => k[0] === 'n' ? S.P[k].name : '기존 사진';
+const pname = k => k[0] === 'n' ? S.P[k].name : k[0] === 'f' ? '★ ' + S.FV[k].name : '기존 사진';
 const cname = ci => { const c = S.D.cells[ci]; const b = bOf(c.bkey); return (b.key === S.curB ? '' : b.name + ' ') + c.f; };
 function snap() { return { items: S.cellItems.map(a => a.slice()), touched: [...S.touched] }; }
 function remember(label) { HIST.past.push({ ...snap(), label }); if (HIST.past.length > 300) HIST.past.shift(); HIST.fut = []; updUndo(); }
@@ -962,6 +1110,9 @@ function openMenu(k, x, y, bsel) {
     <div class="sec">이 칸으로 옮기기</div>
     <select id="ctxB">${S.D.buildings.map(x => `<option value="${esc(x.key)}" ${x.key === bkey ? 'selected' : ''}>1.${x.n} ${esc(x.name)}</option>`).join('')}</select>
     ${cells}
+    ${!multi && isFav(k) ? (() => { const cur = FBS.get(srcOf(k)).cat, cats = [...new Set(FAVS.map(r => r.cat).concat(FOLD.map(x => x[1])))].filter((v, i, a) => a.indexOf(v) === i);
+      return `<div class="sec">즐겨찾기 폴더 (지금: 📁 ${esc(cur)})</div><div class="fchips2">${cats.map(c => `<button class="mi fc ${c === cur ? 'cur' : ''}" data-fcat="${esc(c)}" ${c === cur ? 'disabled' : ''}>📁 ${esc(c)}</button>`).join('')}</div>
+        <div class="newf"><input id="newFold" placeholder="새 폴더 이름 (예: 분전반)" maxlength="20"><button class="mi" id="newFoldGo">만들어 옮기기</button></div>`; })() : ''}
     ${ci >= 0 && !S.D.cells[ci].locked ? `<div class="sec">칸 안 순서</div><div class="row2">
       <button class="mi" data-ord="first" ${idx <= 0 ? 'disabled' : ''}>⇤ 맨 앞</button><button class="mi" data-ord="-1" ${idx <= 0 ? 'disabled' : ''}>← 앞</button><button class="mi" data-ord="1" ${idx >= len - 1 ? 'disabled' : ''}>뒤 →</button></div>
       <div class="sec">기타</div><button class="mi" data-act="tray"><span>보관함으로 빼기</span><span class="sc">Delete</span></button>` : '<div class="sec">기타</div>'}
@@ -973,6 +1124,9 @@ function openMenu(k, x, y, bsel) {
   m.style.left = Math.min(x, innerWidth - r.width - 10) + 'px'; m.style.top = Math.max(10, Math.min(y, innerHeight - r.height - 10)) + 'px';
   $('ctxB').onchange = e => { const r0 = m.getBoundingClientRect(); openMenu(k, r0.left, r0.top, e.target.value); };
   m.querySelectorAll('[data-to]').forEach(bt => bt.onclick = () => { closeMenu(); moveTo(k, +bt.dataset.to); if (S.D.cells[+bt.dataset.to].bkey !== S.curB) { S.curB = S.D.cells[+bt.dataset.to].bkey; renderAll(); } setTimeout(() => wordFocus(k), 120); });
+  m.querySelectorAll('[data-fcat]').forEach(bt => bt.onclick = () => { closeMenu(); moveFav(k, bt.dataset.fcat); });
+  if ($('newFoldGo')) { const go = () => { const v = $('newFold').value.trim(); if (!v) { toast('새 폴더 이름을 써 주세요'); return; } closeMenu(); moveFav(k, v); };
+    $('newFoldGo').onclick = go; $('newFold').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(); }; }
   m.querySelectorAll('[data-ord]').forEach(bt => bt.onclick = () => { closeMenu(); reorder(k, bt.dataset.ord === 'first' ? 'first' : +bt.dataset.ord); });
   m.querySelectorAll('[data-act]').forEach(bt => bt.onclick = () => { closeMenu(); const a = bt.dataset.act; if (a === 'tray') toTray(k); else if (a === 'clear') clearSel(); else if (a === 'copy') copySel(); else if (a === 'fav') toggleFav(k); else if (a === 'lb') openLb(k); else goTo(k); });
 }
@@ -1020,7 +1174,7 @@ function wireRight() {
     t.addEventListener('dragleave', () => t.classList.remove('over'));
     t.addEventListener('drop', e => { e.preventDefault(); t.classList.remove('over'); const k = dragKey || e.dataTransfer.getData('text/plain'); if (k) toTray(k); });
   }
-  for (const th of $('rtray').querySelectorAll('.th')) { startDrag(th); th.addEventListener('click', e => { S._lastArea = 'tray'; if (e.ctrlKey || e.metaKey) { toggleSel(th.dataset.k); return; } if (e.target.classList.contains('mv')) { const r = e.target.getBoundingClientRect(); openMenu(th.dataset.k, r.left, r.bottom + 4); return; } pick(e, th.dataset.k); }); th.addEventListener('dblclick', () => openLb(th.dataset.k)); }
+  for (const th of $('rtray').querySelectorAll('.th')) { startDrag(th); th.addEventListener('click', e => { S._lastArea = 'tray'; if (e.target.classList.contains('ck')) { e.stopPropagation(); toggleSel(th.dataset.k); rqBarUpd(); return; } if (e.ctrlKey || e.metaKey) { toggleSel(th.dataset.k); return; } if (e.target.classList.contains('mv')) { const r = e.target.getBoundingClientRect(); openMenu(th.dataset.k, r.left, r.bottom + 4); return; } pick(e, th.dataset.k); }); th.addEventListener('dblclick', () => openLb(th.dataset.k)); }
 }
 
 // ---------------------------------------------------------------- 지금 고른 칸 (붙여넣기 · 파일 넣기 대상)
@@ -1143,6 +1297,7 @@ document.addEventListener('keydown', e => {
   if (CF || $('s3').classList.contains('hidden')) return;
   const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
   const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
+  if (ctrl && e.shiftKey && key === 'f') { e.preventDefault(); $('rq').focus(); $('rq').select(); return; }
   if (ctrl && key === 'f') { e.preventDefault(); $('find').focus(); $('find').select(); return; }
   if (typing) return;
   if (ctrl && (key === 'c' || key === 'x')) { e.preventDefault(); copySel(key === 'x'); }
@@ -1198,19 +1353,23 @@ const SYN = { '전선': ['케이블'], '케이블': ['케이블'], '선로': ['�
   '접지': ['접지'], '전원': ['전원'], 'ups': ['전원'], '배터리': ['전원'], '중계기': ['이동통신'], 'lte': ['이동통신'], '이동통신': ['이동통신'], '국선': ['국선'], 'mdf': ['국선'], '인입': ['인입'], '주차': ['주차'], '홈네트워크': ['홈네트워크'], '월패드': ['홈네트워크'] };
 function catOf(k) {   // 칸에 들어가 있으면 그 칸의 설비, 아니면 가장 닮은 설비
   const ci = locOf(k); if (ci >= 0) return S.D.cells[ci].f;
-  const it = item(k); if (it._cat !== undefined) return it._cat;
-  if (!S._refs) { S._refs = []; const byFn = {}; for (const c of S.D.cells) byFn[c.fn] = c.f; for (const o of S.D.olds) if (o.emb) S._refs.push([byFn[S.D.cells[o.cell].fn], o.emb]); }
-  let best = '', bs = 0; if (it.emb) for (const [f, e] of S._refs) { const v = dot(it.emb, e); if (v > bs) { bs = v; best = f; } }
-  return (it._cat = bs > 0.55 ? best : '');
+  const it = item(k); if (!it || !it.emb) return '';
+  if (it._cat !== undefined && it._catV === S._refVer) return it._cat;
+  // 이 워드의 기존 사진 + 참고 사진 + 내가 고친 배치(학습) 중 가장 닮은 설비
+  const m = labelMax(it, refsFor()); let best = '', bs = 0; for (const [l, v] of m) if (v > bs) { bs = v; best = l; }
+  const byFn = S._byFn && S._byFnD === S.D ? S._byFn : (S._byFnD = S.D, S._byFn = Object.fromEntries(S.D.cells.map(c => [c.fn, c.f])));
+  it._catV = S._refVer; return (it._cat = bs > 0.4 ? (byFn[best] || best) : '');
 }
 function findHits(q) {
   q = q.trim().toLowerCase(); if (!q) return [];
   const words = Object.keys(SYN).filter(w => w.startsWith(q) || q.startsWith(w)).flatMap(w => SYN[w]);
-  const keys = S.photos.map(p => p.id).concat(S.D.olds.map(o => o.id)), out = [];
+  const fk = FAVS.map(favDisp).filter(k => k[0] === 'f');
+  const keys = S.photos.map(p => p.id).concat(S.D.olds.map(o => o.id), fk), out = [];
   for (const k of keys) {
     const it = item(k), nm = k[0] === 'n' ? (it.folder + '/' + it.name).toLowerCase() : '';
     const cat = catOf(k) || '', catL = cat.toLowerCase();
-    const byName = nm && nm.includes(q), byCat = catL.includes(q) || words.some(w => cat.includes(w));
+    const fr = isFav(k) ? FBS.get(srcOf(k)) : null;
+    const byName = (nm && nm.includes(q)) || (k[0] === 'f' && it.name.toLowerCase().includes(q)), byCat = catL.includes(q) || words.some(w => cat.includes(w)) || (fr && fr.cat.toLowerCase().includes(q));
     if (byName || byCat) out.push({ k, cat, score: (byName ? 2 : 0) + (isFav(k) ? 1 : 0) + (k[0] === 'n' ? 0.5 : 0) });
   }
   return out.sort((a, b) => b.score - a.score);
@@ -1306,7 +1465,7 @@ function doReset() {
 
 // ---------------------------------------------------------------- 내 작업 기록 (백업 · 분석 기록 · 학습) — 이 PC 브라우저 안에만
 const BC = (() => { try { return new BroadcastChannel('sitelog-records'); } catch (e) { return null; } })();
-if (BC) BC.onmessage = () => renderRecords();          // 다른 창에서 바뀌어도 바로 보이게
+if (BC) BC.onmessage = e => { if (e.data === 'fav') loadFavs().then(() => { renderFavChip(); paintFavs(); if (S.D && !$('s3').classList.contains('hidden')) renderRight(); }); else renderRecords(); };          // 다른 창에서 바뀌어도 바로 보이게
 const recChanged = () => { renderRecords(); try { BC && BC.postMessage(1); } catch (e) {} };
 const fmtD = t => { const d = new Date(t), w = '일월화수목금토'[d.getDay()]; return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} (${w}) ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const fmtMB = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1e3)) + 'KB';
@@ -1406,7 +1565,7 @@ async function saveBackupAndLearn(res) {
   const D = S.D, now = Date.now();
   try {
     let empty = 0; S.cellItems.forEach(a => { if (!a.length) empty++; });
-    const cells = S.cellItems.map(arr => arr.map(k => k[0] === 'n' ? 'p:' + ST.photoRef(S.P[k].file) : 'o:' + k));
+    const cells = S.cellItems.map(arr => arr.map(k => k[0] === 'n' ? 'p:' + ST.photoRef(S.P[k].file) : k[0] === 'f' ? 'f:' + k.slice(1) : 'o:' + k));
     const rec = { id: 'b' + now, t: now, kind: 'auto', docName: S.docFile.name, docSize: S.docFile.size, nCells: D.cells.length, nPhotos: res.placed, nEmpty: empty,
       cap: S.cap, mode: S.mode, policy: S.policy, map: { ...S.map }, touched: [...S.touched], cells, word: res.blob, wordName: res.name, wordSize: res.blob.size };
     rec.jsonSize = JSON.stringify({ ...rec, word: null }).length;
@@ -1414,7 +1573,7 @@ async function saveBackupAndLearn(res) {
     // 학습: 칸에 들어간 사진 = 그 칸의 설비 (내가 고친 배치가 정답)
     const rows = [];
     S.cellItems.forEach((arr, ci) => { const fn = D.cells[ci].fn; for (const k of arr) { const it = item(k); if (!it || !it.emb) continue;
-      rows.push({ k: k[0] === 'n' ? ST.photoKey(it.file) : ST.oldKey(S.docFile, it.target), fn, emb: it.emb, t: now }); } });
+      rows.push({ k: k[0] === 'n' ? ST.photoKey(it.file) : k[0] === 'f' ? it.src : ST.oldKey(S.docFile, it.target), fn, emb: it.emb, t: now }); } });
     await ST.putMany('learn', rows); await ST.trimLearn();
     S.learnedNow = rows.length;
   } catch (e) { console.warn('백업 저장 실패', e); toast('백업을 저장하지 못했어요 (워드는 정상) — 저장 공간이 부족할 수 있어요'); }
@@ -1459,6 +1618,7 @@ function applyBackup(b, undoable) {
   const byName = new Map(S.photos.map(p => [p.name + '|' + p.file.size, p.id]));
   let miss = 0; const used = new Set();
   S.cellItems = b.cells.map(arr => arr.map(x => {
+    if (x.startsWith('f:')) { const id = 'f' + x.slice(2); if (S.FV[id] && !used.has(id)) { used.add(id); return id; } miss++; return null; }
     if (x.startsWith('o:')) { const id = x.slice(2); if (S.O[id] && !S.O[id].bad && !used.has(id)) { used.add(id); return id; } miss++; return null; }
     const r = x.slice(2); let id = byRef.get(r);
     if (!id) { const i = r.lastIndexOf('|'); id = byName.get(r.slice(0, i).split('/').pop() + '|' + r.slice(i + 1)); }
@@ -1551,10 +1711,27 @@ const GUIDE = {
       '파일 이름(예: 1339)뿐 아니라 <b>전선 · 전화기 · CCTV · 랙 · 접지 · 안테나 · 스피커</b>처럼 설비 낱말로도 찾아요.',
       `${K('↑')} ${K('↓')}로 고르고 ${K('Enter')} → 그 사진 자리로 가요. ${K('Esc')}로 닫아요.`,
       ['tip', '칸에 들어간 사진은 그 칸의 설비로, 아직 안 넣은 사진은 가장 닮은 설비로 찾아요. 그래서 가끔 다른 설비가 섞일 수 있어요.'] ] },
-    { t: '즐겨찾기 ☆ → ★', img: 'g3_fav', items: [
-      '사진에 마우스를 올리면 <b>왼쪽 위에 ☆</b>가 보여요. 누르면 <b>★</b>로 바뀌고 바로 저장돼요.',
-      '오른쪽 맨 위 <b>노란 ★ 즐겨찾기 상자</b>에 모여요. 거기서 칸으로 끌어다 넣으면 돼요.',
-      '다시 ★를 누르면 빠져요. 즐겨찾기는 <b>이 컴퓨터에만</b> 저장돼요.'] },
+    { t: '오른쪽 사진 목록에서 찾기 (실시간 · 목록별 · 품목별)', img: 'g3_rsearch', items: [
+      `오른쪽 사진 칸들 아래 <b>🔍 찾기 칸</b>을 누르거나 ${K('Ctrl','Shift','F')}.`,
+      '<b>한 글자만 쳐도</b> 바로 걸러져요. 옆에 「○장 찾음」이 나와요.',
+      '<b>목록마다 따로</b> 묶어서 맞는 사진만 보여 줘요: ★ 즐겨찾기 보관함 · 이 건물 보관함 · 건물 미지정 폴더. (예: 「📁 선택한 사진 · 7 / 16장」)',
+      '각 목록 안에서 <b>🏷 품목별(전선 · 전화기 · CCTV …)</b>로 다시 나눠요. 파일 이름으로 찾으면 맞은 글자가 <b>노란색</b>으로 보여요.',
+      '나온 사진은 그대로 끌어서 칸에 넣으면 돼요.',
+      `${K('Esc')} 또는 ✕를 누르면 원래 목록으로 돌아가요.`,
+      ['tip', '위쪽 <b>찾기</b>(Ctrl+F)는 칸에 들어간 사진까지 전체에서 찾고, 오른쪽 찾기는 <b>아직 안 넣은 사진 목록</b>을 걸러 보여 줘요.'] ] },
+    { t: '찾은 사진 체크해서 한꺼번에 하기', img: 'g3_rcheck', items: [
+      '오른쪽 찾기 결과에서 사진 <b>오른쪽 위 ☐</b>를 누르면 체크돼요. (Ctrl + 클릭도 같아요) 체크한 순서대로 주황 번호가 붙어요.',
+      '맨 위 <b>☐ 전체 체크</b>는 찾은 사진 전부, 🏷 품목 옆 <b>☐</b>는 그 묶음만 한꺼번에 체크해요.',
+      `체크한 사진으로 할 일을 골라요: ${B_('★ 즐겨찾기에 넣기')} · ${B_('📥 칸에 넣기 ▾')}(넣을 칸 고르기) · ${B_('🔍 찾기만', 1)}(표시만, 아무것도 안 바꿈) · ${B_('체크 풀기', 1)}`,
+      '한 일은 사진에 <b>★ 즐겨찾기 / 🔍 찾기만</b> 표시로 남고, 위에 <b>「이번 찾기: ★ ○장 · 📥 칸에 넣음 ○장 · 🔍 찾기만 ○장」</b>으로 따로 나뉘어 보여요.',
+      ['tip', '칸에 넣은 사진은 칸으로 들어가 목록에서 빠지고 개수만 남아요. 찾기 칸을 비우면 이번 찾기 표시도 지워져요. 잘못 넣었으면 ↶ 되돌리기(Ctrl+Z).'] ] },
+    { t: '즐겨찾기 ☆ → ★ (폴더별 · 다른 작업에서도)', img: 'g3_fav', items: [
+      '사진에 마우스를 올리면 <b>왼쪽 위에 ☆</b>가 보여요. 누르면 <b>★</b>로 바뀌고 <b>이 PC 브라우저 안 「즐겨찾기 보관함」</b>에 저장돼요.',
+      '누를 때마다 무슨 설비 사진인지 보고 <b>📁 전선 · 📁 전화기 · 📁 CCTV · 📁 배관…</b> 폴더에 <b>자동으로</b> 들어가요. (칸에 있는 사진은 그 칸의 설비, 아직 안 넣은 사진은 가장 닮은 설비)',
+      '오른쪽 <b>노란 즐겨찾기 보관함</b> 위쪽 폴더 버튼(전체 · 📁 전선 2 …)을 누르면 그 폴더 사진만 보여요. 끌어서 칸에 넣으면 돼요.',
+      '<b>다른 워드·다른 사진 폴더로 작업할 때도</b> 보관함 사진이 그대로 나와서 꺼내 쓸 수 있어요.',
+      '폴더가 틀렸으면 사진에서 <b>오른쪽 클릭 → 즐겨찾기 폴더</b>에서 다른 폴더를 누르거나, 새 폴더 이름을 써서 <b>만들어 옮기기</b>를 눌러요.',
+      ['tip', '찾기 칸에 폴더 이름(예: 전선)을 써도 즐겨찾기 사진이 나와요. 다시 ★를 누르면 보관함에서 빠져요.'] ] },
     { t: '찾는 사진이 없을 때 (더 불러오기)', img: 'g3_add', items: [
       `오른쪽 <b>건물 미지정 사진</b> 바로 위 ${B_('📂 폴더에서 불러오기')} 또는 ${B_('🖼 파일에서 불러오기')}를 눌러요. (${K('Ctrl','O')})`,
       '불러온 사진은 분석된 뒤 <b>건물 미지정 사진</b>에 폴더 이름으로 들어가요. 끌어다 칸에 넣으면 돼요.',
@@ -1571,7 +1748,9 @@ const GUIDE = {
       <tr><td>고른 사진 칸에서 빼기 (보관함으로)</td><td>${K('Delete')}</td></tr>
       <tr><td>고른 칸 비우기</td><td>${K('Shift','Delete')}</td></tr>
       <tr><td>크게 보기</td><td>${K('Space')} · 두 번 클릭</td></tr>
-      <tr><td>찾기</td><td>${K('Ctrl','F')}</td></tr>
+      <tr><td>찾기 (전체 사진)</td><td>${K('Ctrl','F')}</td></tr>
+      <tr><td>오른쪽 사진 목록에서 찾기</td><td>${K('Ctrl','Shift','F')}</td></tr>
+      <tr><td>찾은 사진 체크 / 체크 풀기</td><td>☐ 클릭 · ${K('Ctrl')} + 클릭</td></tr>
       <tr><td>되돌리기 / 다시</td><td>${K('Ctrl','Z')} / ${K('Ctrl','Y')}</td></tr>
       <tr><td>선택 풀기 · 메뉴 · 창 닫기</td><td>${K('Esc')}</td></tr>
       <tr><td>확인창: 예 / 아니오</td><td>${K('Enter')} / ${K('Esc')}</td></tr>
@@ -1588,7 +1767,7 @@ const GUIDE = {
       `나중에 고칠 게 생기면 처음 화면이나 이 목록에서 ${B_('▶ 이어서 하기')}를 누르면 돼요.`,
       '이번 배치는 <b>학습</b>에도 저장돼서, 같은 사진이나 비슷한 사진을 다음에 자동 배치할 때 내가 고친 대로 더 잘 맞춰요.'] } ] },
 };
-const GIMG = n => `./guide2/${n}.jpg?v=20261226d`;
+const GIMG = n => `./guide2/${n}.jpg?v=20261226g`;
 function liHtml(x, i) { const tip = Array.isArray(x); return `<li class="${tip ? 'tip' : ''}"><span class="n">${tip ? '!' : i + 1}</span><span>${tip ? x[1] : x}</span></li>`; }
 let G = { key: null, i: 0 };
 function openGuide(key, i = 0) {

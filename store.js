@@ -3,7 +3,8 @@
 //  learn   : 학습 — 워드 만들 때의 최종 배치 「이 사진 = 이 설비」 정답
 //  backups : 백업 — 칸 배치·설정(작업 기록) + 완성 워드
 //  meta    : 기록 관리 설정
-const DBN = 'sitelog-local', VER = 1, DAY = 86400000;
+//  fav     : 즐겨찾기 보관함 — 사진(워드에 넣기 충분한 크기) + 폴더(전선·전화기…) — 다른 워드 작업에서도 꺼내 씀
+const DBN = 'sitelog-local', VER = 2, DAY = 86400000;
 let dbp = null;
 function open() {
   if (dbp) return dbp;
@@ -15,6 +16,7 @@ function open() {
       if (!d.objectStoreNames.contains('learn')) d.createObjectStore('learn', { keyPath: 'k' });
       if (!d.objectStoreNames.contains('backups')) d.createObjectStore('backups', { keyPath: 'id' });
       if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'k' });
+      if (!d.objectStoreNames.contains('fav')) d.createObjectStore('fav', { keyPath: 'id' });   // 즐겨찾기 보관함 (다른 작업에서도 사용)
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
